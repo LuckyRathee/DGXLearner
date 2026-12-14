@@ -48,7 +48,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
       ) : null}
 
       {/* Phones and tablets: title, then the buy/progress card, then lessons. Desktop: card in a sticky right column. */}
-      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_400px] 2xl:gap-x-16">
         <div className="flex min-w-0 flex-col gap-3">
           <span className="label-mono num text-muted">
             {lessons.length} lessons{totalSeconds ? ` · ${formatTotalDuration(totalSeconds)}` : ""}

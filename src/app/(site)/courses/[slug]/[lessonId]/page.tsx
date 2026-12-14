@@ -67,10 +67,10 @@ export default async function LessonPage({ params }: Props) {
       </div>
 
       {/* Below 1024px the lesson list follows the content; from 1024px it is a right-hand column. */}
-      <div className="grid items-start lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-start lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0">
           <div className="bg-theater sm:p-6 lg:p-8">
-            <div className="mx-auto aspect-video max-w-[880px] overflow-hidden bg-theater-2 sm:rounded-[4px] 2xl:max-w-[1040px]">
+            <div className="player-width mx-auto aspect-video overflow-hidden bg-theater-2 sm:rounded-[4px]">
               {video?.provider === "youtube" ? (
                 <iframe
                   src={youTubeEmbedUrl(video.video_id)}
@@ -88,7 +88,7 @@ export default async function LessonPage({ params }: Props) {
             </div>
           </div>
 
-          <div className="mx-auto flex max-w-[880px] flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-8 sm:py-8 2xl:max-w-[1040px]">
+          <div className="player-width mx-auto flex flex-col gap-5 px-4 py-6 sm:box-content sm:gap-6 sm:px-8 sm:py-8">
             <div className="flex flex-col gap-1.5">
               <span className="label-mono num text-muted">
                 Lesson {String(index + 1).padStart(2, "0")} of {lessons.length} · {formatDuration(lesson.duration_seconds)}

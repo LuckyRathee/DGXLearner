@@ -36,7 +36,7 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
   }));
 
   return (
-    <div className="flex max-w-[1040px] flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
         <nav aria-label="Breadcrumb" className="text-small text-muted">
           <Link href="/admin/courses" className="hover:text-ink">Courses</Link> / {course.title}
@@ -50,7 +50,7 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
         </div>
       </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px] 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-12">
         <section aria-label="Course details" className="min-w-0">
           <CourseForm action={updateCourse.bind(null, course.id)} course={course} submitLabel="Save changes" />
         </section>

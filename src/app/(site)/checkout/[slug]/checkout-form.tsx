@@ -98,7 +98,7 @@ export function CheckoutForm({ courseId, price, initialCode }: { courseId: strin
   const free = quote.total === 0;
 
   return (
-    <div className="grid items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_400px]">
       <div className="flex min-w-0 flex-col gap-3">
         <form onSubmit={apply} className="flex flex-col gap-1.5">
           <label htmlFor="coupon" className="text-small font-medium">Coupon code</label>

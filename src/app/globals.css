@@ -73,16 +73,31 @@
 }
 
 /* Page container shared by learner pages: wider on very large screens. */
+/* The lesson video: as wide as its column, but capped so the whole 16:9 frame fits on screen under the top bars. */
+@utility player-width {
+  max-width: min(100%, calc((100dvh - 10rem) * 16 / 9));
+  @media (width < 40rem) {
+    max-width: 100%;
+  }
+}
+
+/* Fills the screen: side padding grows with the window, and the cap is only there for ultra-wide monitors. */
 @utility site-container {
   margin-inline: auto;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1760px;
   padding-inline: 20px;
   @media (width >= 40rem) {
     padding-inline: 32px;
   }
+  @media (width >= 64rem) {
+    padding-inline: 48px;
+  }
   @media (width >= 96rem) {
-    max-width: 1280px;
+    padding-inline: 64px;
+  }
+  @media (width >= 160rem) {
+    max-width: 2080px;
   }
 }
 

@@ -31,7 +31,7 @@ export default async function EditCouponPage({ params }: { params: Promise<{ id:
   const given = orders.reduce((s, o) => s + o.discount, 0);
 
   return (
-    <div className="flex max-w-[1040px] flex-col gap-8">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
         <nav aria-label="Breadcrumb" className="text-small text-muted">
           <Link href="/admin/coupons" className="hover:text-ink">Coupons</Link> / {coupon.code}
@@ -43,7 +43,7 @@ export default async function EditCouponPage({ params }: { params: Promise<{ id:
         </div>
       </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">
           <CouponForm
             action={updateCoupon.bind(null, coupon.id)}

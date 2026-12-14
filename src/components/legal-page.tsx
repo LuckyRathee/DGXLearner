@@ -1,6 +1,6 @@
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex max-w-[720px] flex-col gap-6 px-5 pt-8 pb-16 sm:pt-12 sm:pb-24 sm:px-8">
+    <main className="site-container flex flex-col gap-6 pt-8 pb-16 sm:pt-12 sm:pb-24 [&>*]:max-w-[72ch]">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-display font-semibold tracking-[-0.01em]">{title}</h1>
         <p className="label-mono text-muted">Last updated {updated}</p>

@@ -24,10 +24,12 @@ export default async function AccountPage() {
   const orders = (data ?? []) as Array<Order & { courses: { slug: string } | null }>;
 
   return (
-    <main className="mx-auto flex w-full max-w-[760px] flex-col gap-8 sm:gap-10 px-5 pt-8 pb-16 sm:pt-12 sm:pb-24 sm:px-8">
+    <main className="site-container flex flex-col gap-8 pt-8 pb-16 sm:gap-10 sm:pt-12 sm:pb-24">
       <h1 className="text-display font-semibold tracking-[-0.01em]">Account</h1>
 
-      <section className="flex flex-col gap-4">
+      <div className="grid items-start gap-8 sm:gap-10 lg:grid-cols-[minmax(300px,400px)_minmax(0,1fr)] lg:gap-12">
+
+      <section className="flex flex-col gap-4 lg:sticky lg:top-24">
         <h2 className="text-title font-semibold">Profile</h2>
         <Card className="flex flex-col gap-5 p-5">
           <NameForm initial={profile.full_name ?? ""} />
@@ -38,7 +40,7 @@ export default async function AccountPage() {
         </Card>
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex min-w-0 flex-col gap-4">
         <h2 className="text-title font-semibold">Purchases</h2>
         {orders.length ? (
           <div className="overflow-x-auto">
@@ -72,6 +74,7 @@ export default async function AccountPage() {
         )}
         <p className="text-small text-muted">Payment receipts are emailed by Razorpay. Need help with a payment? <Link href="/contact" className="underline hover:text-ink">Contact us</Link>.</p>
       </section>
+      </div>
 
       <form action={signOut}>
         <button type="submit" className="text-small text-muted underline hover:text-ink">Sign out</button>

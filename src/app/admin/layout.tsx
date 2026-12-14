@@ -52,8 +52,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       </aside>
 
-      <main className="min-w-0 px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:px-10 lg:pb-20">
-        <div className="mx-auto w-full max-w-[1280px]">{children}</div>
+      <main className="min-w-0 px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:px-10 lg:pb-20 2xl:px-14">
+        <div className="mx-auto w-full max-w-[1920px]">{children}</div>
       </main>
     </div>
   );
