@@ -5,8 +5,9 @@ import { requireAdmin } from "@/lib/auth";
 import { Wordmark } from "@/components/ui";
 import { AdminNav } from "./admin-nav";
 import { initials } from "@/lib/initials";
+import { noIndex } from "@/lib/seo";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · DGXLearner" } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · DGXLearner" }, robots: noIndex };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireAdmin();

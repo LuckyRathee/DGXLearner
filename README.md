@@ -1,10 +1,10 @@
 # DGXLearner
 
-The course platform for **DGXAI**. Learners sign in with a code sent to their email, buy a course (with an optional coupon), watch its video lessons and track their progress. Admins manage courses, lessons, prices, coupons, sales and learner access.
+The course platform for **DGXAI**. Learners create an account with email and password (and say what they do: student, working, …), buy a course (with an optional coupon), watch its video lessons and track their progress. Admins manage courses, lessons, prices, coupons, sales and learner access.
 
 ## Features
 
-- **Email-code login:** no passwords; a 6-digit code is emailed by Supabase Auth.
+- **Email + password accounts:** a 6-digit code is emailed only to verify a new account and to reset a forgotten password. Sign-up also asks what the learner does (student: college, course, year; working: role, company), editable later on the Account page and shown to admins.
 - **Paid courses:** one-time purchase per course through Razorpay (UPI, cards, netbanking). Free preview lessons can be watched before buying.
 - **Coupons:** percent or fixed discounts, limited to all courses or selected ones, with usage limits and validity dates.
 - **Progress tracking:** learners mark lessons complete, and course progress shows on their home page.
@@ -28,23 +28,16 @@ cp .env.example .env.local
 ### 2. Supabase
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor**, paste the contents of `supabase/migrations/0001_init.sql`, and run it.
+2. Open **SQL Editor** and run each file in `supabase/migrations/` in order (`0001`, `0002`, `0003`), or run `npx supabase db push`.
 3. **Project Settings → API:** copy the project URL, the publishable key and the secret key into `.env.local`.
-4. **Authentication → Sign In / Providers → Email:** keep Email enabled. The "Confirm email" setting can stay on; codes work either way.
-5. **Authentication → Emails → Templates:** edit both **Magic Link** and **Confirm signup** so the body shows the code instead of a link, for example:
-
-   ```html
-   <h2>Your DGXLearner sign-in code</h2>
-   <p>Enter this code to sign in. It expires in 1 hour.</p>
-   <p style="font-size:28px;font-weight:600;letter-spacing:6px">{{ .Token }}</p>
-   ```
-
-6. **Authentication → Emails → SMTP Settings:** add a custom SMTP sender (for example [Resend](https://resend.com)). Supabase's built-in sender only allows a few emails per hour and is meant for testing.
+4. **Authentication → Sign In / Providers → Email:** keep Email enabled and **Confirm email** on. Set the minimum password length to 8 with letters and digits required (or run `npx supabase config push`, which applies `supabase/config.jsonc`).
+5. **Authentication → Emails → SMTP Settings:** add a custom SMTP sender (for example [Resend](https://resend.com)). Supabase's built-in sender only allows about 2 emails an hour and won't let you change the email templates.
+6. **Authentication → Emails → Templates:** once SMTP is set, make **Confirm signup** and **Reset password** show the code: use `supabase/templates/verify-email.html` and `supabase/templates/reset-password.html` (they print `{{ .Token }}`), or uncomment the `template` block in `supabase/config.jsonc` and run `npx supabase config push`. Until then the emails carry links, which `/auth/confirm` handles.
 7. **Authentication → URL Configuration:** set the Site URL to your `NEXT_PUBLIC_SITE_URL`.
 
 ### 3. Make yourself an admin
 
-Sign in once through `/login`, then run in the SQL Editor:
+Create an account through `/signup` (or, for an account made before passwords existed, set one through **Forgot password** on `/login`), then run in the SQL Editor:
 
 ```sql
 update public.profiles set role = 'admin' where email = 'you@example.com';
@@ -100,7 +93,10 @@ Lessons use YouTube embeds. Video IDs are only sent to people who own the course
 ```
 src/app/(site)       learner pages: home, catalog, course, lesson player, checkout, account, legal
 src/app/admin        admin panel: overview, courses, coupons, sales, learners
-src/app/login        email-code sign-in
+src/app/login        sign in (email + password) and the shared auth actions
+src/app/signup       create account: details, email + password, 6-digit verification
+src/app/forgot-password, reset-password   reset by 6-digit code
+src/app/welcome      asks existing accounts for their details once
 src/app/api/webhooks Razorpay webhook
 src/lib              Supabase clients, pricing and coupons, Razorpay, data helpers
 supabase/migrations  database schema and row-level security

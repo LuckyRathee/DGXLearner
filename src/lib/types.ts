@@ -11,6 +11,14 @@ export interface Profile {
   full_name: string | null;
   role: Role;
   created_at: string;
+  profession: "student" | "working" | "self_employed" | "job_seeker" | "other" | null;
+  institution: string | null;
+  study_program: string | null;
+  study_year: string | null;
+  organization: string | null;
+  job_title: string | null;
+  city: string | null;
+  details_updated_at: string | null;
 }
 
 export interface Course {

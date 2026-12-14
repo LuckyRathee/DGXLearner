@@ -1,3 +1,4 @@
+import { detailsSummary } from "@/lib/profile-details";
 import { requireAdmin } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -55,6 +56,7 @@ export default async function LearnersPage({ searchParams }: { searchParams: Pro
                     <Link href={`/admin/learners/${p.id}`} className="flex flex-col">
                       <span className="font-medium hover:text-accent-text">{p.full_name || p.email}</span>
                       {p.full_name ? <span className="text-muted">{p.email}</span> : null}
+                      {detailsSummary(p) ? <span className="text-[12px] text-faint">{detailsSummary(p)}</span> : null}
                     </Link>
                   </th>
                   <td data-label="Joined" className="border-b border-line px-4 py-3 text-muted">{date.format(new Date(p.created_at))}</td>

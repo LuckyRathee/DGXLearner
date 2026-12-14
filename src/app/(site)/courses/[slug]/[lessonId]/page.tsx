@@ -8,6 +8,7 @@ import { videosLeftBefore } from "@/lib/curriculum";
 import { CurriculumList } from "@/components/curriculum-list";
 import { Progress } from "@/components/ui";
 import { formatDuration } from "@/lib/youtube";
+import { noIndex } from "@/lib/seo";
 import type { Lesson, QuizOption, QuizQuestion, WatchState } from "@/lib/types";
 import { LessonActions, RecordView } from "./lesson-actions";
 import { QuizRunner, type RunnerQuestion } from "./quiz-runner";
@@ -19,7 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, lessonId } = await params;
   const data = await getCourseBySlug(slug);
   const lesson = data?.lessons.find((l) => l.id === lessonId);
-  return { title: lesson ? `${lesson.title} · ${data!.course.title}` : "Lesson" };
+  // Lesson players are for signed-in learners only: keep them out of search results.
+  return { title: lesson ? `${lesson.title} · ${data!.course.title}` : "Lesson", robots: noIndex };
 }
 
 export default async function LessonPage({ params }: Props) {

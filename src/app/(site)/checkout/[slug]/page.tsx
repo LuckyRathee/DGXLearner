@@ -7,8 +7,9 @@ import { countLabel } from "@/components/curriculum-list";
 import { Card, Cover } from "@/components/ui";
 import { formatTotalDuration } from "@/lib/youtube";
 import { CheckoutForm } from "./checkout-form";
+import { noIndex } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata: Metadata = { title: "Checkout", robots: noIndex };
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ code?: string }> };
 

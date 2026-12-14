@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getCurriculum, getMyEnrollments, getMyProgress, listCourses, progressFor } from "@/lib/data";
 import { CourseCard } from "@/components/course-card";
@@ -7,8 +8,9 @@ import { Card, Cover, EmptyState, LinkButton, Progress } from "@/components/ui";
 import { formatPrice } from "@/lib/money";
 import { formatDuration, formatTotalDuration } from "@/lib/youtube";
 import type { Lesson } from "@/lib/types";
+import { noIndex } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Home" };
+export const metadata: Metadata = { title: "Home", robots: noIndex };
 
 function greeting() {
   const h = Number(new Intl.DateTimeFormat("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date()));
@@ -17,6 +19,7 @@ function greeting() {
 
 export default async function HomePage() {
   const profile = await requireUser("/home");
+  if (!profile.profession) redirect("/welcome?next=/home");
   const [courses, enrollments, progress] = await Promise.all([
     listCourses(),
     getMyEnrollments(profile.id),

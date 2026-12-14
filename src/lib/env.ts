@@ -17,5 +17,10 @@ export const env = {
   /** False until both Razorpay keys are set; paid checkout stays closed until then. */
   razorpayConfigured: () => Boolean(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
   razorpayWebhookSecret: () => required("RAZORPAY_WEBHOOK_SECRET", process.env.RAZORPAY_WEBHOOK_SECRET),
-  siteUrl: () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  /** Public address. A localhost value is ignored in production builds (e.g. a deploy run from a dev machine). */
+  siteUrl: () => {
+    const v = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
+    if (process.env.NODE_ENV !== "production") return v || "http://localhost:3000";
+    return !v || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(v) ? "https://edu.dgxai.in" : v;
+  },
 };

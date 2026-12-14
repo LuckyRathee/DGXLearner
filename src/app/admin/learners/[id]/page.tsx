@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Button, Card, Progress, Select, StatusLabel } from "@/components/ui";
 import { formatAmount } from "@/lib/money";
+import { detailsSummary } from "@/lib/profile-details";
 import type { Course, Enrollment, Order, Profile } from "@/lib/types";
 import { grantCourse, restoreCourse, revokeCourse } from "../actions";
 
@@ -44,6 +45,7 @@ export default async function LearnerPage({ params }: { params: Promise<{ id: st
         <div className="flex flex-col gap-0.5">
           <h1 className="text-[24px] leading-8 font-semibold tracking-[-0.01em] break-words sm:text-[28px] sm:leading-9">{person.full_name || person.email}</h1>
           <p className="text-small text-muted">{person.email} · joined {date.format(new Date(person.created_at))} · <span className="label-mono text-[11px]">{person.role}</span></p>
+          <p className="text-small text-muted">{[detailsSummary(person), person.city].filter(Boolean).join(" · ") || "No profession details yet"}</p>
         </div>
       </div>
 

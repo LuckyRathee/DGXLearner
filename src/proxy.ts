@@ -32,7 +32,12 @@ export async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   const isPrivate =
-    path.startsWith("/home") || path.startsWith("/account") || path.startsWith("/admin") || path.startsWith("/checkout");
+    path.startsWith("/home") ||
+    path.startsWith("/account") ||
+    path.startsWith("/admin") ||
+    path.startsWith("/checkout") ||
+    path.startsWith("/welcome") ||
+    path.startsWith("/reset-password");
 
   if (!user && isPrivate) {
     const login = request.nextUrl.clone();
@@ -41,7 +46,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(login);
   }
 
-  if (user && path === "/login") {
+  // Signed-in people don't need the sign-in or sign-up forms.
+  if (user && (path === "/login" || path === "/signup")) {
     const next = request.nextUrl.searchParams.get("next");
     const target = request.nextUrl.clone();
     target.pathname = next && next.startsWith("/") && !next.startsWith("//") ? next : "/home";

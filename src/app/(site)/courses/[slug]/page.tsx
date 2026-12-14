@@ -7,14 +7,34 @@ import { Button, Card, Cover, LinkButton, Progress } from "@/components/ui";
 import { CurriculumList, countLabel } from "@/components/curriculum-list";
 import { formatPrice } from "@/lib/money";
 import { formatTotalDuration } from "@/lib/youtube";
+import { env } from "@/lib/env";
+import { courseFacts, completionRules, durationLabel, passMarkLabel, plural } from "@/lib/course-facts";
+import { courseDescription, courseFaq, courseJsonLd } from "@/lib/course-seo";
+import { termsForCourse } from "@/lib/glossary";
+import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { KeyFacts } from "@/components/key-facts";
+import { FaqList } from "@/components/faq-list";
 import { enrollFree } from "../actions";
+
+const updatedFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ welcome?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const data = await getCourseBySlug(slug);
-  return data ? { title: data.course.title, description: data.course.summary } : { title: "Course not found" };
+  if (!data) return { title: "Course not found", robots: { index: false, follow: false } };
+  const { course, curriculum } = data;
+  // Share images come from ./opengraph-image.tsx; leaving openGraph.images unset lets that file apply.
+  return pageMetadata({
+    title: course.title,
+    description: courseDescription(course, courseFacts(course, curriculum)),
+    path: `/courses/${course.slug}`,
+    // Only published courses are meant for search; archived ones stay visible to their owners.
+    noindex: course.status !== "published",
+    siteImage: false,
+  });
 }
 
 export default async function CoursePage({ params, searchParams }: Props) {
@@ -34,8 +54,34 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const nextLesson = lessons.find((l) => !done.has(l.id)) ?? lessons[0];
   const previews = lessons.filter((l) => l.kind === "video" && l.is_preview);
 
+  const facts = courseFacts(course, curriculum);
+  const published = course.status === "published";
+  const faq = courseFaq(course, facts, env.razorpayConfigured());
+  const terms = termsForCourse(course.slug);
+  const updated = updatedFmt.format(new Date(course.updated_at));
+  const passMarks = passMarkLabel(facts);
+  const duration = durationLabel(facts);
+  const factRows: Array<[string, React.ReactNode]> = [
+    ...(duration ? [["Length", duration] as [string, React.ReactNode]] : []),
+    ...(facts.extras?.pace ? [["Suggested pace", facts.extras.pace] as [string, React.ReactNode]] : []),
+    ["Modules", String(facts.modules)],
+    ["Videos", String(facts.videos)],
+    ["Practice quizzes", facts.quizzes ? String(facts.quizzes) : "None"],
+    ["Graded tests", facts.tests ? String(facts.tests) : "None"],
+    ...(passMarks ? [["Pass mark", passMarks] as [string, React.ReactNode]] : []),
+    ...(facts.previews ? [["Free previews", plural(facts.previews, "video", "videos")] as [string, React.ReactNode]] : []),
+    ["Price", course.price === 0 ? "Free" : `${facts.price}, one-time payment`],
+    ...(facts.extras?.level ? [["Level", facts.extras.level] as [string, React.ReactNode]] : []),
+    ["Language", facts.language],
+    ["Access", "Lifetime, with no expiry date"],
+    ["Format", "Online and self-paced, in your browser"],
+  ];
+
   return (
     <main className="site-container flex flex-col gap-10 pt-5 pb-16 sm:pt-8 sm:pb-24">
+      <JsonLd data={courseJsonLd(course, facts, { published })} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Courses", path: "/courses" }, { name: course.title, path: `/courses/${course.slug}` }])} />
+      <JsonLd data={faqJsonLd(faq)} />
       <Link href={owns ? "/home" : "/courses"} className="text-small text-muted hover:text-ink">
         ← {owns ? "Home" : "All courses"}
       </Link>
@@ -57,16 +103,63 @@ export default async function CoursePage({ params, searchParams }: Props) {
           </span>
           <h1 className="text-display font-semibold tracking-[-0.01em] break-words">{course.title}</h1>
           {course.summary ? <p className="max-w-[68ch] text-[16px] leading-7 text-ink-2 sm:text-[17px]">{course.summary}</p> : null}
+          <p className="label-mono text-muted">
+            Last updated <time dateTime={course.updated_at}>{updated}</time>
+          </p>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-8 lg:col-start-1">
+        <div className="flex min-w-0 flex-col gap-10 lg:col-start-1">
+          <section aria-labelledby="key-facts" className="flex max-w-[720px] flex-col gap-3">
+            <h2 id="key-facts" className="text-title font-semibold">Key facts</h2>
+            <KeyFacts caption={course.title} rows={factRows} />
+          </section>
+
           {course.description ? (
-            <div className="max-w-[68ch] whitespace-pre-line text-ink-2">{course.description}</div>
+            <section aria-labelledby="about-course" className="flex flex-col gap-3">
+              <h2 id="about-course" className="text-title font-semibold">About this course</h2>
+              <div className="max-w-[68ch] whitespace-pre-line text-ink-2">{course.description}</div>
+            </section>
+          ) : null}
+
+          {facts.learn.length ? (
+            <section aria-labelledby="learn" className="flex flex-col gap-3">
+              <h2 id="learn" className="text-title font-semibold">What you&apos;ll learn</h2>
+              <ul className="flex max-w-[68ch] flex-col gap-3">
+                {facts.learn.map((l) => (
+                  <li key={l.title} className="flex gap-3">
+                    <span className="mt-2.5 h-0.5 w-3 shrink-0 bg-accent" aria-hidden="true" />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="font-medium break-words">{l.title}</span>
+                      {l.detail ? <span className="text-ink-2">{l.detail}</span> : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {/* "Who it's for" and prerequisites come from src/lib/course-extras.ts (no database columns yet). */}
+          {facts.extras?.audience?.length ? (
+            <section aria-labelledby="audience" className="flex flex-col gap-3">
+              <h2 id="audience" className="text-title font-semibold">Who this course is for</h2>
+              <ul className="flex max-w-[68ch] list-disc flex-col gap-1.5 pl-5 text-ink-2">
+                {facts.extras.audience.map((a) => <li key={a}>{a}</li>)}
+              </ul>
+            </section>
+          ) : null}
+
+          {facts.extras?.prerequisites?.length ? (
+            <section aria-labelledby="prerequisites" className="flex flex-col gap-3">
+              <h2 id="prerequisites" className="text-title font-semibold">Prerequisites</h2>
+              <ul className="flex max-w-[68ch] list-disc flex-col gap-1.5 pl-5 text-ink-2">
+                {facts.extras.prerequisites.map((p) => <li key={p}>{p}</li>)}
+              </ul>
+            </section>
           ) : null}
 
           <section aria-labelledby="lessons" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h2 id="lessons" className="text-title font-semibold">Course content</h2>
+              <h2 id="lessons" className="text-title font-semibold">Course structure</h2>
               {owns && lessons.length ? (
                 <span className="num text-small text-muted">{progress.completed} of {progress.total} complete</span>
               ) : lessons.length ? (
@@ -86,6 +179,40 @@ export default async function CoursePage({ params, searchParams }: Props) {
                 canOpen={(l) => owns || (l.kind === "video" && l.is_preview && course.status === "published")}
               />
             )}
+          </section>
+
+          <section aria-labelledby="completion" className="flex flex-col gap-3">
+            <h2 id="completion" className="text-title font-semibold">How completion works</h2>
+            <ul className="flex max-w-[68ch] list-disc flex-col gap-1.5 pl-5 text-ink-2">
+              {completionRules(facts).map((r) => <li key={r}>{r}</li>)}
+            </ul>
+          </section>
+
+          {terms.length ? (
+            <section aria-labelledby="terms" className="flex flex-col gap-3">
+              <h2 id="terms" className="text-title font-semibold">Key terms in this course</h2>
+              <p className="max-w-[68ch] text-ink-2">Short definitions of the ideas this course covers, in the DGXLearner glossary.</p>
+              <ul className="flex max-w-[860px] flex-wrap gap-2">
+                {terms.map((term) => (
+                  <li key={term.id}>
+                    <Link
+                      href={`/learn/glossary#${term.id}`}
+                      className="inline-flex min-h-9 items-center rounded-[6px] border border-line bg-surface px-3 text-[14px] hover:border-line-strong hover:text-accent-text"
+                    >
+                      {term.term}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section aria-labelledby="course-faq" className="flex flex-col gap-5">
+            <h2 id="course-faq" className="text-title font-semibold">Questions about this course</h2>
+            <FaqList items={faq} />
+            <p className="text-small text-muted">
+              More answers on the <Link href="/faq" className="underline underline-offset-2 hover:text-ink">DGXLearner FAQ</Link>.
+            </p>
           </section>
         </div>
 

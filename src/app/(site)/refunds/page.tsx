@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Refund policy" };
+export const metadata: Metadata = pageMetadata({
+  title: "Refund policy",
+  description:
+    "The refund and cancellation policy for DGXLearner courses from DGXAI: how to ask for a refund, how it is paid back through Razorpay, and what happens to access.",
+  path: "/refunds",
+});
 
 // DRAFT TEMPLATE: set your real policy before launch. Replace every [BRACKETED] value.
 export default function RefundsPage() {

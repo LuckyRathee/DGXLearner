@@ -10,8 +10,9 @@ export async function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
-        <div className="site-container flex h-14 items-center gap-6 sm:h-16 sm:gap-10">
-          <Link href={profile ? "/home" : "/courses"} aria-label="DGXLearner home" className="shrink-0">
+        {/* Under 360px the "Learner" label is dropped and gaps tighten so the row fits a 320px phone. */}
+        <div className="site-container flex h-14 items-center gap-3 min-[360px]:gap-6 sm:h-16 sm:gap-10">
+          <Link href={profile ? "/home" : "/courses"} aria-label="DGXLearner home" className="shrink-0 max-[359px]:[&_.label-mono]:hidden">
             <Wordmark />
           </Link>
           {/* Signed-in phones use the bottom tab bar instead of these links. */}
@@ -45,7 +46,10 @@ export function SiteFooter() {
     <footer className="border-t border-line">
       <div className="site-container flex flex-wrap items-center justify-between gap-3 py-8 text-small text-muted">
         <span>© {new Date().getFullYear()} DGXAI</span>
-        <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Legal">
+        <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
+          <Link href="/about" className="py-1 hover:text-ink">About</Link>
+          <Link href="/faq" className="py-1 hover:text-ink">FAQ</Link>
+          <Link href="/learn/glossary" className="py-1 hover:text-ink">Glossary</Link>
           <Link href="/terms" className="py-1 hover:text-ink">Terms</Link>
           <Link href="/privacy" className="py-1 hover:text-ink">Privacy</Link>
           <Link href="/refunds" className="py-1 hover:text-ink">Refunds</Link>

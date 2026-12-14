@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { JsonLd } from "@/components/json-ld";
+import { ORG_NAME, SITE_NAME, SITE_URL, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -14,9 +16,42 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+const defaultTitle = "DGXLearner: Practical AI and Engineering Courses by DGXAI";
+const defaultDescription =
+  "Practical AI and engineering courses from DGXAI for learners in India. Project-first video lessons, progress tracking and prices in Indian rupees.";
+
+// Icons come from the file conventions: src/app/icon.svg and src/app/apple-icon.tsx.
+// Pages set their own canonical and og:url (see pageMetadata in src/lib/seo.ts), so none is set here.
+// Share images come from src/app/opengraph-image.tsx (and per-course ones under /courses/[slug]).
 export const metadata: Metadata = {
-  title: { default: "DGXLearner — Courses by DGXAI", template: "%s · DGXLearner" },
-  description: "Short, practical courses from the DGXAI team.",
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: { default: defaultTitle, template: "%s · DGXLearner" },
+  description: defaultDescription,
+  keywords: [
+    "AI courses India",
+    "AI engineering course",
+    "AI engineer roadmap",
+    "learn RAG",
+    "LLM course",
+    "AI agents course",
+    "MCP",
+    "online courses in rupees",
+    "DGXAI",
+    "DGXLearner",
+  ],
+  authors: [{ name: ORG_NAME, url: SITE_URL }],
+  creator: ORG_NAME,
+  publisher: ORG_NAME,
+  formatDetection: { telephone: false, date: false, address: false, email: false, url: false },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    title: defaultTitle,
+    description: defaultDescription,
+  },
+  twitter: { card: "summary_large_image", title: defaultTitle, description: defaultDescription },
 };
 
 // viewportFit "cover" lets the bottom tab bar sit above the iPhone home indicator (env(safe-area-inset-*)).
@@ -30,7 +65,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
-      <body className="min-h-dvh bg-paper text-ink">{children}</body>
+      <body className="min-h-dvh bg-paper text-ink">
+        <JsonLd data={{ "@context": "https://schema.org", "@graph": [organizationJsonLd(), websiteJsonLd()] }} />
+        {children}
+      </body>
     </html>
   );
 }

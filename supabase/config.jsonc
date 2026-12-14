@@ -186,11 +186,11 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://localhost:3000",
+    "site_url": "https://edu.dgxai.in",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://localhost:3000", "http://127.0.0.1:3000"],
+    "additional_redirect_urls": ["https://edu.dgxai.in/**", "https://dgxlearner.ratheeh137.workers.dev/**", "http://localhost:3000/**", "http://127.0.0.1:3000/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -209,10 +209,10 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 6,
+    "minimum_password_length": 8,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
-    "password_requirements": "",
+    "password_requirements": "letters_digits",
 
     // Configure passkey sign-ins.
     // "passkey": {
@@ -282,17 +282,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Sign-in emails that show a 6-digit code instead of a link.
+      // Emails that show a 6-digit code instead of a link: verify a new account, reset a password.
       // Supabase's free plan only allows custom templates once a custom SMTP sender is set up.
+      // Until then the default emails carry links, which /auth/confirm handles.
       // After adding SMTP (see README), uncomment this block and run `npx supabase config push`.
       // "template": {
-      //   "magic_link": {
-      //     "subject": "Your DGXLearner sign-in code",
-      //     "content_path": "./supabase/templates/sign-in-code.html"
-      //   },
       //   "confirmation": {
-      //     "subject": "Your DGXLearner sign-in code",
-      //     "content_path": "./supabase/templates/sign-in-code.html"
+      //     "subject": "Your DGXLearner verification code",
+      //     "content_path": "./supabase/templates/verify-email.html"
+      //   },
+      //   "recovery": {
+      //     "subject": "Your DGXLearner password reset code",
+      //     "content_path": "./supabase/templates/reset-password.html"
       //   }
       // },
 

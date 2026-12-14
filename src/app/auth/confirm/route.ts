@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
 
 /**
- * Landing page for the sign-in link in the email (the code works too).
+ * Landing page for links in auth emails (sign-up verification, password reset), used while the
+ * emails carry links instead of 6-digit codes.
  * Handles both link styles Supabase can send: ?code= (PKCE) and ?token_hash=&type=.
  */
 export async function GET(request: NextRequest) {
@@ -32,7 +33,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(to);
   }
 
-  // Admins reach the panel only via /admin, which sets next=/admin.
+  // A password-reset link goes straight to choosing a new password.
+  if (type === "recovery" || sp.get("next") === "/reset-password") {
+    return NextResponse.redirect(new URL("/reset-password", request.nextUrl.origin));
+  }
+
+  // New accounts without profession details answer those first; admins reach the panel only via /admin.
   const target = safeNext(sp.get("next"), "/home");
-  return NextResponse.redirect(new URL(target, request.nextUrl.origin));
+  const { data: profile } = await supabase.from("profiles").select("profession").eq("id", userId).single();
+  const to2 = profile?.profession ? target : `/welcome?next=${encodeURIComponent(target)}`;
+  return NextResponse.redirect(new URL(to2, request.nextUrl.origin));
 }

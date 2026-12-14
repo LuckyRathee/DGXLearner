@@ -6,9 +6,10 @@ import { Card, StatusLabel } from "@/components/ui";
 import { formatAmount } from "@/lib/money";
 import type { Order } from "@/lib/types";
 import { NameForm } from "./name-form";
+import { DetailsForm } from "./details-form";
 import { signOut } from "@/app/login/actions";
 
-export const metadata: Metadata = { title: "Account" };
+export const metadata: Metadata = { title: "Account", robots: { index: false, follow: false } };
 
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -35,8 +36,28 @@ export default async function AccountPage() {
           <NameForm initial={profile.full_name ?? ""} />
           <div className="flex flex-col gap-1">
             <span className="text-small font-medium">Email</span>
-            <span className="text-muted">{profile.email}</span>
+            <span className="break-all text-muted">{profile.email}</span>
           </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-small font-medium">Password</span>
+            <Link href={`/forgot-password?email=${encodeURIComponent(profile.email)}`} className="self-start text-small text-muted underline hover:text-ink">
+              Change password
+            </Link>
+          </div>
+        </Card>
+        <h2 className="mt-4 text-title font-semibold">About you</h2>
+        <Card className="p-5">
+          <DetailsForm
+            initial={{
+              profession: profile.profession ?? "",
+              institution: profile.institution ?? "",
+              study_program: profile.study_program ?? "",
+              study_year: profile.study_year ?? "",
+              organization: profile.organization ?? "",
+              job_title: profile.job_title ?? "",
+              city: profile.city ?? "",
+            }}
+          />
         </Card>
       </section>
 

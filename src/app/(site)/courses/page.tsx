@@ -3,8 +3,15 @@ import { getProfile } from "@/lib/auth";
 import { getMyEnrollments, getMyProgress, listCourses, progressFor } from "@/lib/data";
 import { CourseCard } from "@/components/course-card";
 import { EmptyState } from "@/components/ui";
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Courses" };
+export const metadata: Metadata = pageMetadata({
+  title: "AI and engineering courses",
+  description:
+    "Browse DGXLearner's online courses from DGXAI: practical AI engineering, from LLMs and RAG to AI agents and MCP. Prices in rupees and lifetime access.",
+  path: "/courses",
+});
 
 export default async function CatalogPage() {
   const profile = await getProfile();
@@ -16,6 +23,21 @@ export default async function CatalogPage() {
 
   return (
     <main className="site-container flex flex-col gap-10 pt-8 pb-16 sm:pt-12 sm:pb-24">
+      {all.length ? (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: "DGXLearner courses",
+            itemListElement: all.map((c, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              url: absoluteUrl(`/courses/${c.slug}`),
+              name: c.title,
+            })),
+          }}
+        />
+      ) : null}
       <div className="flex flex-col gap-1.5">
         <h1 className="text-display font-semibold tracking-[-0.01em]">Courses</h1>
         <p className="max-w-[60ch] text-muted">Short, practical courses from the DGXAI team. Each one has free preview lessons.</p>
