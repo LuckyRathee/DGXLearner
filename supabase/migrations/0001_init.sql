@@ -256,10 +256,14 @@ create policy enrollments_admin_write on public.enrollments for all to authentic
 create policy progress_select on public.lesson_progress for select to authenticated
   using (user_id = auth.uid() or public.is_admin());
 create policy progress_insert on public.lesson_progress for insert to authenticated
-  with check (user_id = auth.uid() and public.has_access(course_id)
-              and exists (select 1 from public.lessons l where l.id = lesson_id and l.course_id = course_id));
+  with check (user_id = auth.uid() and public.has_access(lesson_progress.course_id)
+              and exists (select 1 from public.lessons l
+                          where l.id = lesson_progress.lesson_id and l.course_id = lesson_progress.course_id));
 create policy progress_update on public.lesson_progress for update to authenticated
-  using (user_id = auth.uid()) with check (user_id = auth.uid() and public.has_access(course_id));
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid() and public.has_access(lesson_progress.course_id)
+              and exists (select 1 from public.lessons l
+                          where l.id = lesson_progress.lesson_id and l.course_id = lesson_progress.course_id));
 create policy progress_delete on public.lesson_progress for delete to authenticated
   using (user_id = auth.uid());
 

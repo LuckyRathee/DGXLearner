@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Learners" };
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 export default async function LearnersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await requireAdmin();
   const { q = "" } = await searchParams;
   const supabase = await createClient();
   let query = supabase.from("profiles").select("*").order("created_at", { ascending: false }).limit(300);

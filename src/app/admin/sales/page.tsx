@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Sales" };
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 
 export default async function SalesPage({ searchParams }: { searchParams: Promise<{ range?: string; status?: string }> }) {
+  await requireAdmin();
   const sp = await searchParams;
   const range = (RANGES.some((r) => r.key === sp.range) ? sp.range : "30d") as RangeKey;
   const status = sp.status === "all" ? "all" : "paid";

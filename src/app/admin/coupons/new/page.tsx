@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -8,6 +9,7 @@ import { createCoupon } from "../actions";
 export const metadata: Metadata = { title: "New coupon" };
 
 export default async function NewCouponPage() {
+  await requireAdmin();
   const supabase = await createClient();
   const { data: courses } = await supabase.from("courses").select("id, title, price").neq("status", "archived").order("position");
   return (

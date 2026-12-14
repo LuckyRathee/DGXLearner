@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +14,7 @@ const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", 
 const sourceLabel: Record<string, string> = { purchase: "Bought", free_coupon: "100% coupon", admin_grant: "Granted by admin", free_course: "Free course" };
 
 export default async function LearnerPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
   const supabase = await createClient();
   const { data: person } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle<Profile>();

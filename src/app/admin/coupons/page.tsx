@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Coupons" };
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 export default async function CouponsPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+  await requireAdmin();
   const { show = "all" } = await searchParams;
   const supabase = await createClient();
   const [{ data }, { data: usage }, { data: links }] = await Promise.all([

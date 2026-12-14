@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Card, EmptyState, LinkButton, PageHeader, StatusLabel } from "@/components/ui";
@@ -7,6 +8,7 @@ import type { Order } from "@/lib/types";
 const date = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 export default async function AdminOverview() {
+  await requireAdmin();
   const supabase = await createClient();
   const monthStart = new Date();
   monthStart.setDate(1);

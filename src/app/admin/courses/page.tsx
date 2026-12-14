@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -16,6 +17,7 @@ const filters: Array<{ key: "all" | CourseStatus; label: string }> = [
 ];
 
 export default async function AdminCourses({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireAdmin();
   const { status = "all" } = await searchParams;
   const supabase = await createClient();
   const [{ data }, { data: enrolled }] = await Promise.all([
