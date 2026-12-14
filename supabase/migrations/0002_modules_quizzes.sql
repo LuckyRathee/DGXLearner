@@ -52,7 +52,6 @@ create table public.quiz_questions (
   lesson_id   uuid not null references public.lessons (id) on delete cascade,
   kind        text not null check (kind in ('single', 'multiple', 'text')),
   prompt      text not null check (char_length(prompt) between 1 and 2000),
-  explanation text not null default '' check (char_length(explanation) <= 2000),
   points      integer not null default 1 check (points between 1 and 100),
   position    integer not null default 0,
   created_at  timestamptz not null default now()
@@ -67,11 +66,12 @@ create table public.quiz_options (
 );
 create index quiz_options_question_idx on public.quiz_options (question_id, position);
 
--- Answer keys live apart from questions so learners can never read them.
+-- Answer keys (and explanations, which give answers away) live apart from questions so learners can never read them.
 create table public.quiz_keys (
   question_id        uuid primary key references public.quiz_questions (id) on delete cascade,
   correct_option_ids uuid[] not null default '{}',
-  accepted_answers   text[] not null default '{}'
+  accepted_answers   text[] not null default '{}',
+  explanation        text not null default '' check (char_length(explanation) <= 2000)
 );
 
 -- ─── Attempts ─────────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ alter table public.lesson_progress add column watched jsonb not null default '{}
 create or replace function public.videos_left_before(p_lesson uuid)
 returns integer language sql stable security definer set search_path = public as $$
   with ordered as (
-    select l.id, l.kind, row_number() over (order by m.position, l.is_intro desc, l.position, l.created_at) as n
+    select l.id, l.kind, row_number() over (order by m.position, m.created_at, l.is_intro desc, l.position, l.created_at) as n
     from public.lessons l join public.modules m on m.id = l.module_id
     where l.course_id = (select course_id from public.lessons where id = p_lesson)
   )
@@ -157,7 +157,7 @@ begin
   end if;
 
   for v_q in
-    select q.id, q.kind, q.points, q.explanation,
+    select q.id, q.kind, q.points, coalesce(k.explanation, '') as explanation,
            coalesce(k.correct_option_ids, '{}') as correct, coalesce(k.accepted_answers, '{}') as accepted
     from public.quiz_questions q left join public.quiz_keys k on k.question_id = q.id
     where q.lesson_id = p_lesson order by q.position, q.created_at
@@ -251,6 +251,11 @@ create policy quiz_attempts_select on public.quiz_attempts for select to authent
 create or replace function public.guard_quiz_completion()
 returns trigger language plpgsql set search_path = public as $$
 begin
+  if current_user in ('authenticated', 'anon') and tg_op = 'UPDATE'
+     and (new.lesson_id is distinct from old.lesson_id or new.course_id is distinct from old.course_id
+          or new.user_id is distinct from old.user_id) then
+    raise exception 'Progress rows can''t be moved to another item';
+  end if;
   if current_user in ('authenticated', 'anon')
      and (tg_op = 'INSERT' and new.completed_at is not null
           or tg_op = 'UPDATE' and new.completed_at is distinct from old.completed_at)

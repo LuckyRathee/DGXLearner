@@ -22,13 +22,13 @@ export default async function QuizEditorPage({ params }: { params: Promise<{ id:
 
   const { data: qs } = await supabase
     .from("quiz_questions")
-    .select("*, quiz_options(*), quiz_keys(correct_option_ids, accepted_answers)")
+    .select("*, quiz_options(*), quiz_keys(correct_option_ids, accepted_answers, explanation)")
     .eq("lesson_id", lessonId)
     .order("position")
     .order("created_at");
   type Row = QuizQuestion & {
     quiz_options: QuizOption[];
-    quiz_keys: { correct_option_ids: string[]; accepted_answers: string[] } | null;
+    quiz_keys: { correct_option_ids: string[]; accepted_answers: string[]; explanation: string } | null;
   };
   const questions: EditableQuestion[] = ((qs ?? []) as Row[]).map((q) => {
     const correct = new Set(q.quiz_keys?.correct_option_ids ?? []);
@@ -36,7 +36,7 @@ export default async function QuizEditorPage({ params }: { params: Promise<{ id:
       id: q.id,
       kind: q.kind,
       prompt: q.prompt,
-      explanation: q.explanation,
+      explanation: q.quiz_keys?.explanation ?? "",
       points: q.points,
       options: [...q.quiz_options].sort((a, b) => a.position - b.position).map((o) => ({ id: o.id, label: o.label, correct: correct.has(o.id) })),
       accepted: q.quiz_keys?.accepted_answers ?? [],

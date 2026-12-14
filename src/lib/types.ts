@@ -68,7 +68,6 @@ export interface QuizQuestion {
   lesson_id: string;
   kind: QuestionKind;
   prompt: string;
-  explanation: string;
   points: number;
   position: number;
 }

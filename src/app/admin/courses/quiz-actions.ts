@@ -55,7 +55,7 @@ export async function saveQuestion(lessonId: string, courseId: string, input: Qu
   if (!lesson || lesson.kind === "video") return { error: "This quiz no longer exists." };
 
   let questionId = q.id;
-  const fields = { kind: q.kind, prompt: q.prompt, explanation: q.explanation, points: q.points };
+  const fields = { kind: q.kind, prompt: q.prompt, points: q.points };
   if (questionId) {
     const { error } = await supabase.from("quiz_questions").update(fields).eq("id", questionId).eq("lesson_id", lessonId);
     if (error) return { error: "Couldn't save the question. Try again." };
@@ -92,7 +92,7 @@ export async function saveQuestion(lessonId: string, courseId: string, input: Qu
 
   const { error: keyError } = await supabase
     .from("quiz_keys")
-    .upsert({ question_id: questionId, correct_option_ids: correctIds, accepted_answers: q.accepted });
+    .upsert({ question_id: questionId, correct_option_ids: correctIds, accepted_answers: q.accepted, explanation: q.explanation });
   if (keyError) return { error: "Couldn't save the correct answer. Try again." };
 
   refresh(courseId, lessonId);

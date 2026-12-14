@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import type { QuizResult, WatchState } from "@/lib/types";
 
+/** Share of a video that must actually be played for it to count as watched (the player uses the same value). */
+const WATCH_THRESHOLD = 0.95;
+
 export async function enrollFree(courseId: string, slug: string) {
   const profile = await requireUser(`/courses/${slug}`);
   const supabase = await createClient();
@@ -65,13 +68,22 @@ export async function saveWatch(courseId: string, lessonId: string, slug: string
     .eq("user_id", profile.id)
     .eq("lesson_id", lessonId)
     .maybeSingle();
+  const clean = cleanWatch(watched);
+  // For a single video the server checks the watched share itself; a playlist's length is only
+  // known to the player, so there the player's word is taken.
+  const { data: media } = await supabase.from("lesson_media").select("video_id").eq("lesson_id", lessonId).maybeSingle();
+  if (media && !media.video_id.startsWith("list:")) {
+    const v = clean[media.video_id];
+    const share = v ? v.ranges.reduce((sum, [x, y]) => sum + (y - x), 0) / v.duration : 0;
+    complete = share >= WATCH_THRESHOLD;
+  }
   const now = new Date().toISOString();
   const { error } = await supabase.from("lesson_progress").upsert(
     {
       user_id: profile.id,
       lesson_id: lessonId,
       course_id: courseId,
-      watched: cleanWatch(watched),
+      watched: clean,
       last_viewed_at: now,
       completed_at: existing?.completed_at ?? (complete ? now : null),
     },
