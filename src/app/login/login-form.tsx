@@ -7,11 +7,13 @@ import { sendCode, verifyCode } from "./actions";
 const LENGTH = 6;
 const RESEND_SECONDS = 60;
 
-export function LoginForm({ next }: { next: string | null }) {
+export function LoginForm({ next, linkError = false }: { next: string | null; linkError?: boolean }) {
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [digits, setDigits] = useState<string[]>(Array(LENGTH).fill(""));
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    linkError ? "That sign-in link has expired or was already used. Enter your email for a new one." : null,
+  );
   const [cooldown, setCooldown] = useState(0);
   const [pending, startTransition] = useTransition();
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
@@ -30,7 +32,7 @@ export function LoginForm({ next }: { next: string | null }) {
     e?.preventDefault();
     setError(null);
     startTransition(async () => {
-      const res = await sendCode(email);
+      const res = await sendCode(email, next);
       if (!res.ok) return setError(res.error);
       setEmail(res.email);
       setDigits(Array(LENGTH).fill(""));
@@ -131,7 +133,7 @@ export function LoginForm({ next }: { next: string | null }) {
             />
           ))}
         </div>
-        <p className="text-small text-muted">Paste the whole code; it submits on the last digit.</p>
+        <p className="text-small text-muted">Paste the whole code; it submits on the last digit. If the email has a sign-in link instead, open it in this browser.</p>
         {error ? <p role="alert" className="text-small text-danger">{error}</p> : null}
       </fieldset>
       <Button type="button" disabled={pending || digits.some((d) => !d)} onClick={() => submit(digits.join(""))}>

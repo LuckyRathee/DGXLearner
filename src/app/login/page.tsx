@@ -5,8 +5,8 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+  const { next, error } = await searchParams;
   return (
     <div className="flex min-h-dvh flex-wrap">
       <div className="flex min-w-[320px] flex-[1_1_480px] flex-col justify-between gap-12 px-6 py-10 sm:px-12">
@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Wordmark />
         </Link>
         <div className="w-full max-w-[400px] sm:ml-[min(8vw,96px)]">
-          <LoginForm next={next ?? null} />
+          <LoginForm next={next ?? null} linkError={error === "link"} />
         </div>
         <p className="text-small text-muted">
           © DGXAI · <Link href="/privacy" className="hover:text-ink">Privacy</Link> ·{" "}
