@@ -8,12 +8,84 @@ The course platform for **DGXAI**. Learners sign in with a code sent to their em
 - **Paid courses:** one-time purchase per course through Razorpay (UPI, cards, netbanking). Free preview lessons can be watched before buying.
 - **Coupons:** percent or fixed discounts, limited to all courses or selected ones, with usage limits and validity dates.
 - **Progress tracking:** learners mark lessons complete, and course progress shows on their home page.
-- **Admin panel:** courses and lessons (with drag-to-reorder), coupons, sales, and learners with manual grant or revoke of access.
+- **Admin panel:** courses and lessons (with drag-to-reorder), coupons, sales with CSV export, and learners with manual grant or revoke of access.
 
 ## Tech stack
 
-Next.js (App Router, TypeScript) · Supabase (Postgres, Auth, row-level security) · Tailwind CSS · Razorpay · Resend · Vercel
+Next.js 16 (App Router, TypeScript) · Supabase (Postgres, Auth, row-level security) · Tailwind CSS 4 · Razorpay · Resend · Vercel
 
-## Status
+## Setup
 
-In development. See [PLAN.md](PLAN.md) for the product, data model and design plan.
+You need Node.js 20 or newer, a Supabase project, and a Razorpay account (test mode is fine to start).
+
+### 1. Install
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+### 2. Supabase
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste the contents of `supabase/migrations/0001_init.sql`, and run it.
+3. **Project Settings → API:** copy the project URL, the publishable key and the secret key into `.env.local`.
+4. **Authentication → Sign In / Providers → Email:** keep Email enabled. The "Confirm email" setting can stay on; codes work either way.
+5. **Authentication → Emails → Templates:** edit both **Magic Link** and **Confirm signup** so the body shows the code instead of a link, for example:
+
+   ```html
+   <h2>Your DGXLearner sign-in code</h2>
+   <p>Enter this code to sign in. It expires in 1 hour.</p>
+   <p style="font-size:28px;font-weight:600;letter-spacing:6px">{{ .Token }}</p>
+   ```
+
+6. **Authentication → Emails → SMTP Settings:** add a custom SMTP sender (for example [Resend](https://resend.com)). Supabase's built-in sender only allows a few emails per hour and is meant for testing.
+7. **Authentication → URL Configuration:** set the Site URL to your `NEXT_PUBLIC_SITE_URL`.
+
+### 3. Make yourself an admin
+
+Sign in once through `/login`, then run in the SQL Editor:
+
+```sql
+update public.profiles set role = 'admin' where email = 'you@example.com';
+```
+
+### 4. Razorpay
+
+1. **Account & Settings → API Keys:** generate test keys and put them in `.env.local`.
+2. **Webhooks → Add new webhook:**
+   - URL: `https://YOUR-DOMAIN/api/webhooks/razorpay`
+   - Secret: any long random string; put the same value in `RAZORPAY_WEBHOOK_SECRET`
+   - Events: `payment.captured`, `order.paid`, `payment.failed`, `refund.processed`
+
+   The webhook makes sure access is granted even if the buyer closes the tab right after paying, and removes access when you refund. To test it locally, expose port 3000 with a tunnel such as `ngrok`.
+3. Before going live, complete Razorpay KYC and switch to live keys.
+
+### 5. Run
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Deploying
+
+Deploy to Vercel, add every variable from `.env.example` in the project settings, set `NEXT_PUBLIC_SITE_URL` to your domain, and point the Razorpay webhook at the deployed URL.
+
+Before launch, fill in the bracketed placeholders on `/terms`, `/privacy`, `/refunds` and `/contact`. Razorpay requires these pages during activation.
+
+## Video protection
+
+Lessons use YouTube embeds. Video IDs are only sent to people who own the course, but anyone who has the link can share it. Upload lessons as **Unlisted**, not Public. If sharing becomes a problem, move to a private video host such as Bunny Stream. See [PLAN.md](PLAN.md) section 6.6.
+
+## Project layout
+
+```
+src/app/(site)       learner pages: home, catalog, course, lesson player, checkout, account, legal
+src/app/admin        admin panel: overview, courses, coupons, sales, learners
+src/app/login        email-code sign-in
+src/app/api/webhooks Razorpay webhook
+src/lib              Supabase clients, pricing and coupons, Razorpay, data helpers
+supabase/migrations  database schema and row-level security
+```
