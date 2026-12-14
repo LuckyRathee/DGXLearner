@@ -3,12 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/login/actions";
+import { initials } from "@/lib/initials";
 
-export function initials(name: string | null, email: string) {
-  const source = name?.trim() || email;
-  const parts = source.split(/[\s@._-]+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
-}
 
 export function AccountMenu({ name, email }: { name: string | null; email: string }) {
   const [open, setOpen] = useState(false);

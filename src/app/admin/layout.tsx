@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { Wordmark } from "@/components/ui";
 import { AdminNav } from "./admin-nav";
-import { initials } from "@/components/account-menu";
+import { initials } from "@/lib/initials";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · DGXLearner" } };
 

@@ -90,6 +90,10 @@ export async function startCheckout(courseId: string, code: string | null): Prom
     redirect(`/courses/${course.slug}?welcome=1`);
   }
 
+  if (!env.razorpayConfigured()) {
+    return { kind: "error", error: "Online payments aren't open yet. Check back soon, or contact us to get access." };
+  }
+
   const { data: order, error } = await admin
     .from("orders")
     .insert({
