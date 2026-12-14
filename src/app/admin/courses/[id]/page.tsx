@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Cover, LinkButton, StatusLabel } from "@/components/ui";
-import type { Course, Lesson } from "@/lib/types";
+import { buildCurriculum } from "@/lib/curriculum";
+import type { Course, Lesson, Module } from "@/lib/types";
 import { CourseForm } from "../course-form";
 import { updateCourse } from "../actions";
-import { LessonsManager, type AdminLesson } from "./lessons-manager";
+import { CurriculumBuilder, type AdminItem, type AdminModule } from "./curriculum-builder";
 import { DangerZone, PublishSwitch } from "./course-controls";
 
 export const metadata: Metadata = { title: "Edit course" };
@@ -21,19 +22,43 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
   const { data: course } = await supabase.from("courses").select("*").eq("id", id).maybeSingle<Course>();
   if (!course) notFound();
 
-  const [{ data: lessonRows }, { count: learners }, { count: buyers }] = await Promise.all([
-    supabase.from("lessons").select("*, lesson_media(video_id)").eq("course_id", id).order("position"),
+  const [{ data: moduleRows }, { data: lessonRows }, { count: learners }, { count: buyers }] = await Promise.all([
+    supabase.from("modules").select("*").eq("course_id", id),
+    supabase.from("lessons").select("*, lesson_media(video_id), quiz_questions(count)").eq("course_id", id),
     supabase.from("enrollments").select("user_id", { count: "exact", head: true }).eq("course_id", id).is("revoked_at", null),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("course_id", id).in("status", ["paid", "refunded"]).gt("amount", 0),
   ]);
-  const lessons: AdminLesson[] = ((lessonRows ?? []) as Array<Lesson & { lesson_media: { video_id: string } | null }>).map((l) => ({
-    id: l.id,
-    title: l.title,
-    description: l.description,
-    duration_seconds: l.duration_seconds,
-    is_preview: l.is_preview,
-    video_id: l.lesson_media?.video_id ?? null,
+  type Row = Lesson & { lesson_media: { video_id: string } | null; quiz_questions: { count: number }[] };
+  const rows = (lessonRows ?? []) as Row[];
+  const byId = new Map(rows.map((l) => [l.id, l]));
+  const toItem = (l: Lesson): AdminItem => {
+    const r = byId.get(l.id)!;
+    return {
+      id: l.id,
+      kind: l.kind,
+      is_intro: l.is_intro,
+      title: l.title,
+      description: l.description,
+      duration_seconds: l.duration_seconds,
+      is_preview: l.is_preview,
+      pass_percent: l.pass_percent,
+      video_id: r.lesson_media?.video_id ?? null,
+      question_count: r.quiz_questions?.[0]?.count ?? 0,
+    };
+  };
+  const curriculum = buildCurriculum((moduleRows ?? []) as Module[], rows);
+  const modules: AdminModule[] = curriculum.modules.map((n) => ({
+    id: n.module.id,
+    title: n.module.title,
+    description: n.module.description,
+    intro: n.intro ? toItem(n.intro) : null,
+    items: n.items.map(toItem),
   }));
+  const counts = {
+    videos: rows.filter((l) => l.kind === "video").length,
+    quizzes: rows.filter((l) => l.kind === "quiz").length,
+    tests: rows.filter((l) => l.kind === "test").length,
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -74,16 +99,20 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
       </div>
 
       <section aria-labelledby="lh" className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between">
-          <h2 id="lh" className="text-title font-semibold">
-            Lessons <span className="font-mono text-[14px] font-normal text-muted">{lessons.length}</span>
-          </h2>
-          {lessons.length > 1 ? <span className="text-small text-muted">Drag to reorder</span> : null}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="lh" className="text-title font-semibold">Course content</h2>
+          <span className="num text-small text-muted">
+            {modules.length} {modules.length === 1 ? "module" : "modules"} · {counts.videos} videos · {counts.quizzes} quizzes · {counts.tests} graded tests
+          </span>
         </div>
-        <LessonsManager courseId={course.id} lessons={lessons} />
+        <p className="max-w-[80ch] text-small text-muted">
+          Each module can have an intro video, then sub-modules: videos, practice quizzes and graded tests. Drag sub-modules to reorder them inside a module.
+          Learners complete the course by watching every video and passing every quiz and test.
+        </p>
+        <CurriculumBuilder courseId={course.id} modules={modules} />
       </section>
 
-      <DangerZone id={course.id} title={course.title} status={course.status} buyers={buyers ?? 0} lessonCount={lessons.length} />
+      <DangerZone id={course.id} title={course.title} status={course.status} buyers={buyers ?? 0} lessonCount={rows.length} />
     </div>
   );
 }

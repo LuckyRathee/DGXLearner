@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { getMyEnrollments, getMyProgress, listCourses, progressFor } from "@/lib/data";
-import { createClient } from "@/lib/supabase/server";
+import { getCurriculum, getMyEnrollments, getMyProgress, listCourses, progressFor } from "@/lib/data";
 import { CourseCard } from "@/components/course-card";
 import { Card, Cover, EmptyState, LinkButton, Progress } from "@/components/ui";
 import { formatPrice } from "@/lib/money";
@@ -38,9 +37,7 @@ export default async function HomePage() {
   if (latest) {
     const course = courses.find((c) => c.id === latest.course_id);
     if (course) {
-      const supabase = await createClient();
-      const { data: lessons } = await supabase.from("lessons").select("*").eq("course_id", course.id).order("position");
-      const list = (lessons ?? []) as Lesson[];
+      const { lessons: list } = await getCurriculum(course.id);
       const doneIds = new Set(progress.filter((p) => p.course_id === course.id && p.completed_at).map((p) => p.lesson_id));
       const lastIdx = list.findIndex((l) => l.id === latest.lesson_id);
       // Resume the viewed lesson if unfinished, otherwise the next unfinished one.
@@ -69,7 +66,7 @@ export default async function HomePage() {
         <p className="num text-muted">
           {owned.length === 0
             ? "Pick a course to get started."
-            : `${inProgress} ${inProgress === 1 ? "course" : "courses"} in progress · ${lessonsDone} ${lessonsDone === 1 ? "lesson" : "lessons"} completed`}
+            : `${inProgress} ${inProgress === 1 ? "course" : "courses"} in progress · ${lessonsDone} ${lessonsDone === 1 ? "item" : "items"} completed`}
         </p>
       </section>
 
@@ -81,7 +78,7 @@ export default async function HomePage() {
             <div className="flex min-w-0 flex-col justify-between gap-5 px-1 pb-1 md:py-2 md:pr-2 md:pl-0">
               <div className="flex flex-col gap-1.5">
                 <span className="label-mono num text-muted">
-                  Lesson {String(resume.number).padStart(2, "0")} · {formatDuration(resume.lesson.duration_seconds)}
+                  {resume.lesson.kind === "quiz" ? "Practice quiz" : resume.lesson.kind === "test" ? "Graded test" : "Up next"}{resume.lesson.duration_seconds != null ? ` · ${formatDuration(resume.lesson.duration_seconds)}` : ""}
                 </span>
                 <span className="text-title font-semibold">{resume.lesson.title}</span>
                 <span className="text-muted">{resume.courseTitle}</span>
@@ -90,9 +87,9 @@ export default async function HomePage() {
                 <Progress value={resume.pct} />
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                   <span className="num text-small text-muted">
-                    {resume.completed} / {resume.total} lessons · {resume.pct}%
+                    {resume.completed} / {resume.total} done · {resume.pct}%
                   </span>
-                  <LinkButton href={`/courses/${resume.slug}/${resume.lesson.id}`} className="max-sm:w-full">Resume lesson →</LinkButton>
+                  <LinkButton href={`/courses/${resume.slug}/${resume.lesson.id}`} className="max-sm:w-full">Resume →</LinkButton>
                 </div>
               </div>
             </div>

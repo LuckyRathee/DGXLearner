@@ -28,9 +28,26 @@ export interface Course {
   updated_at: string;
 }
 
+export type LessonKind = "video" | "quiz" | "test";
+export type QuestionKind = "single" | "multiple" | "text";
+
+export interface Module {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string;
+  position: number;
+  created_at: string;
+}
+
+/** A sub-module: a video (or a module's intro video), a practice quiz, or a graded test. */
 export interface Lesson {
   id: string;
   course_id: string;
+  module_id: string;
+  kind: LessonKind;
+  is_intro: boolean;
+  pass_percent: number;
   title: string;
   description: string;
   duration_seconds: number | null;
@@ -38,6 +55,56 @@ export interface Lesson {
   position: number;
   created_at: string;
 }
+
+export interface QuizOption {
+  id: string;
+  question_id: string;
+  label: string;
+  position: number;
+}
+
+export interface QuizQuestion {
+  id: string;
+  lesson_id: string;
+  kind: QuestionKind;
+  prompt: string;
+  explanation: string;
+  points: number;
+  position: number;
+}
+
+export interface QuizAttempt {
+  id: string;
+  lesson_id: string;
+  kind: "quiz" | "test";
+  score: number;
+  max_score: number;
+  percent: number;
+  pass_percent: number;
+  passed: boolean;
+  created_at: string;
+}
+
+/** What submit_quiz() returns. Answer details are only filled in for practice quizzes. */
+export interface QuizResult {
+  attempt_id: string;
+  score: number;
+  max_score: number;
+  percent: number;
+  pass_percent: number;
+  passed: boolean;
+  attempts_left_today: number | null;
+  results: Array<{
+    question_id: string;
+    correct: boolean;
+    correct_option_ids: string[] | null;
+    accepted_answers: string[] | null;
+    explanation: string | null;
+  }>;
+}
+
+/** Watched ranges in seconds per YouTube video ID. */
+export type WatchState = Record<string, { ranges: Array<[number, number]>; duration: number }>;
 
 export interface LessonMedia {
   lesson_id: string;
@@ -94,6 +161,7 @@ export interface LessonProgress {
   course_id: string;
   completed_at: string | null;
   last_viewed_at: string;
+  watched: WatchState;
 }
 
 /** Result shape for Server Actions used with useActionState. */

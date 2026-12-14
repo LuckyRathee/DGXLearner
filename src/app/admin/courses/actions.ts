@@ -112,10 +112,74 @@ export async function deleteCourse(id: string, confirmTitle: string) {
   redirect("/admin/courses");
 }
 
-/* ─── Lessons ──────────────────────────────────────────────────────────── */
+/* ─── Modules ──────────────────────────────────────────────────────────── */
+
+const moduleSchema = z.object({
+  title: z.string().trim().min(1, "Give the module a title.").max(140),
+  description: z.string().trim().max(2000).default(""),
+});
+
+function fieldErrorsOf(issues: z.core.$ZodIssue[]) {
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+  return fieldErrors;
+}
+
+function revalidateCourse(courseId: string) {
+  revalidatePath(`/admin/courses/${courseId}`, "layout");
+  revalidatePath("/courses", "layout");
+}
+
+export async function addModule(courseId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = moduleSchema.safeParse({ title: form.get("title"), description: form.get("description") ?? "" });
+  if (!parsed.success) return { error: "Check the highlighted fields.", fieldErrors: fieldErrorsOf(parsed.error.issues) };
+  const supabase = await createClient();
+  const { data: last } = await supabase.from("modules").select("position").eq("course_id", courseId).order("position", { ascending: false }).limit(1).maybeSingle();
+  const { error } = await supabase.from("modules").insert({ ...parsed.data, course_id: courseId, position: (last?.position ?? -1) + 1 });
+  if (error) return { error: "Couldn't add the module. Try again." };
+  revalidateCourse(courseId);
+  return { ok: true, message: "Module added" };
+}
+
+export async function updateModule(moduleId: string, courseId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const parsed = moduleSchema.safeParse({ title: form.get("title"), description: form.get("description") ?? "" });
+  if (!parsed.success) return { error: "Check the highlighted fields.", fieldErrors: fieldErrorsOf(parsed.error.issues) };
+  const supabase = await createClient();
+  const { error } = await supabase.from("modules").update(parsed.data).eq("id", moduleId);
+  if (error) return { error: "Couldn't save the module. Try again." };
+  revalidateCourse(courseId);
+  return { ok: true, message: "Module saved" };
+}
+
+/** Deletes the module and everything in it (videos, quizzes, tests, learners' progress on them). */
+export async function deleteModule(moduleId: string, courseId: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase.from("modules").delete().eq("id", moduleId);
+  revalidateCourse(courseId);
+  return error ? { error: "Couldn't delete the module." } : { ok: true };
+}
+
+export async function moveModule(moduleId: string, courseId: string, dir: -1 | 1) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data } = await supabase.from("modules").select("id").eq("course_id", courseId).order("position").order("created_at");
+  const ids = (data ?? []).map((m) => m.id as string);
+  const i = ids.indexOf(moduleId);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return { ok: true };
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  const results = await Promise.all(ids.map((id, position) => supabase.from("modules").update({ position }).eq("id", id)));
+  revalidateCourse(courseId);
+  return results.some((r) => r.error) ? { error: "Couldn't move the module." } : { ok: true };
+}
+
+/* ─── Videos ───────────────────────────────────────────────────────────── */
 
 const lessonSchema = z.object({
-  title: z.string().trim().min(1, "Give the lesson a title.").max(140),
+  title: z.string().trim().min(1, "Give the video a title.").max(140),
   description: z.string().trim().max(5000).default(""),
   url: z.string().trim().min(1, "Paste a YouTube link."),
   duration: z.string().trim().default(""),
@@ -130,37 +194,38 @@ function readLesson(form: FormData) {
     duration: form.get("duration") ?? "",
     is_preview: form.get("is_preview") === "on",
   });
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
-    return { error: "Check the highlighted fields.", fieldErrors } as const;
-  }
+  if (!parsed.success) return { error: "Check the highlighted fields.", fieldErrors: fieldErrorsOf(parsed.error.issues) } as const;
   const videoId = parseYouTubeId(parsed.data.url);
   if (!videoId) return { error: "Check the highlighted fields.", fieldErrors: { url: "That doesn't look like a YouTube video or playlist link." } } as const;
   const duration = parsed.data.duration ? parseDuration(parsed.data.duration) : null;
-  if (parsed.data.duration && duration == null) return { error: "Check the highlighted fields.", fieldErrors: { duration: "Use mm:ss, like 12:30." } } as const;
+  if (parsed.data.duration && duration == null) return { error: "Check the highlighted fields.", fieldErrors: { duration: "Use mm:ss or h:mm:ss, like 12:30." } } as const;
   return { lesson: { title: parsed.data.title, description: parsed.data.description, duration_seconds: duration, is_preview: parsed.data.is_preview }, videoId } as const;
 }
 
-export async function addLesson(courseId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+async function nextPosition(supabase: Awaited<ReturnType<typeof createClient>>, moduleId: string) {
+  const { data: last } = await supabase.from("lessons").select("position").eq("module_id", moduleId).order("position", { ascending: false }).limit(1).maybeSingle();
+  return (last?.position ?? -1) + 1;
+}
+
+/** Adds a video to a module. With `isIntro`, it becomes the module's intro video (one per module). */
+export async function addLesson(courseId: string, moduleId: string, isIntro: boolean, _prev: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin();
   const r = readLesson(form);
   if ("error" in r) return { error: r.error, fieldErrors: r.fieldErrors };
   const supabase = await createClient();
-  const { data: last } = await supabase.from("lessons").select("position").eq("course_id", courseId).order("position", { ascending: false }).limit(1).maybeSingle();
   const { data: lesson, error } = await supabase
     .from("lessons")
-    .insert({ ...r.lesson, course_id: courseId, position: (last?.position ?? -1) + 1 })
+    .insert({ ...r.lesson, course_id: courseId, module_id: moduleId, kind: "video", is_intro: isIntro, position: isIntro ? 0 : await nextPosition(supabase, moduleId) })
     .select("id")
     .single();
-  if (error || !lesson) return { error: "Couldn't add the lesson. Try again." };
+  if (error || !lesson) return { error: error?.code === "23505" ? "This module already has an intro video." : "Couldn't add the video. Try again." };
   const { error: mediaError } = await supabase.from("lesson_media").insert({ lesson_id: lesson.id, provider: "youtube", video_id: r.videoId });
   if (mediaError) {
     await supabase.from("lessons").delete().eq("id", lesson.id);
     return { error: "Couldn't save the video link. Try again." };
   }
-  revalidatePath(`/admin/courses/${courseId}`);
-  return { ok: true, message: "Lesson added" };
+  revalidateCourse(courseId);
+  return { ok: true, message: isIntro ? "Intro video added" : "Video added" };
 }
 
 export async function updateLesson(lessonId: string, courseId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
@@ -169,33 +234,94 @@ export async function updateLesson(lessonId: string, courseId: string, _prev: Ac
   if ("error" in r) return { error: r.error, fieldErrors: r.fieldErrors };
   const supabase = await createClient();
   const { error } = await supabase.from("lessons").update(r.lesson).eq("id", lessonId);
-  if (error) return { error: "Couldn't save the lesson. Try again." };
+  if (error) return { error: "Couldn't save the video. Try again." };
   await supabase.from("lesson_media").upsert({ lesson_id: lessonId, provider: "youtube", video_id: r.videoId });
-  revalidatePath(`/admin/courses/${courseId}`);
-  return { ok: true, message: "Lesson saved" };
+  revalidateCourse(courseId);
+  return { ok: true, message: "Video saved" };
 }
 
+/** Deletes any item: a video, an intro video, a quiz or a test. */
 export async function deleteLesson(lessonId: string, courseId: string) {
   await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("lessons").delete().eq("id", lessonId);
-  revalidatePath(`/admin/courses/${courseId}`);
-  return error ? { error: "Couldn't delete the lesson." } : { ok: true };
+  revalidateCourse(courseId);
+  return error ? { error: "Couldn't delete it." } : { ok: true };
 }
 
 export async function togglePreview(lessonId: string, courseId: string, value: boolean) {
   await requireAdmin();
   const supabase = await createClient();
   await supabase.from("lessons").update({ is_preview: value }).eq("id", lessonId);
-  revalidatePath(`/admin/courses/${courseId}`);
+  revalidateCourse(courseId);
 }
 
-export async function reorderLessons(courseId: string, orderedIds: string[]) {
+export async function reorderLessons(courseId: string, moduleId: string, orderedIds: string[]) {
   await requireAdmin();
   const supabase = await createClient();
   const results = await Promise.all(
-    orderedIds.map((id, position) => supabase.from("lessons").update({ position }).eq("id", id).eq("course_id", courseId)),
+    orderedIds.map((id, position) => supabase.from("lessons").update({ position }).eq("id", id).eq("module_id", moduleId)),
   );
-  revalidatePath(`/admin/courses/${courseId}`);
+  revalidateCourse(courseId);
   return results.some((r) => r.error) ? { error: "Couldn't save the new order. Refresh and try again." } : { ok: true };
+}
+
+export async function moveLessonToModule(lessonId: string, courseId: string, moduleId: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("lessons")
+    .update({ module_id: moduleId, is_intro: false, position: await nextPosition(supabase, moduleId) })
+    .eq("id", lessonId)
+    .eq("course_id", courseId);
+  revalidateCourse(courseId);
+  return error ? { error: "Couldn't move it." } : { ok: true };
+}
+
+/* ─── Practice quizzes and graded tests ────────────────────────────────── */
+
+const assessmentSchema = z.object({
+  title: z.string().trim().min(1, "Give it a title.").max(140),
+  description: z.string().trim().max(5000).default(""),
+  pass_percent: z.coerce.number({ message: "Enter a number from 1 to 100." }).int("Use a whole number.").min(1, "At least 1%.").max(100, "At most 100%."),
+  duration: z.string().trim().default(""),
+});
+
+function readAssessment(form: FormData) {
+  const parsed = assessmentSchema.safeParse({
+    title: form.get("title"),
+    description: form.get("description") ?? "",
+    pass_percent: form.get("pass_percent") ?? "70",
+    duration: form.get("duration") ?? "",
+  });
+  if (!parsed.success) return { error: "Check the highlighted fields.", fieldErrors: fieldErrorsOf(parsed.error.issues) } as const;
+  const duration = parsed.data.duration ? parseDuration(parsed.data.duration) : null;
+  if (parsed.data.duration && duration == null) return { error: "Check the highlighted fields.", fieldErrors: { duration: "Use mm:ss, like 15:00." } } as const;
+  return { data: { title: parsed.data.title, description: parsed.data.description, pass_percent: parsed.data.pass_percent, duration_seconds: duration } } as const;
+}
+
+export async function addAssessment(courseId: string, moduleId: string, kind: "quiz" | "test", _prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const r = readAssessment(form);
+  if ("error" in r) return { error: r.error, fieldErrors: r.fieldErrors };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lessons")
+    .insert({ ...r.data, course_id: courseId, module_id: moduleId, kind, is_preview: false, position: await nextPosition(supabase, moduleId) })
+    .select("id")
+    .single();
+  if (error || !data) return { error: "Couldn't add it. Try again." };
+  revalidateCourse(courseId);
+  redirect(`/admin/courses/${courseId}/quiz/${data.id}`);
+}
+
+export async function updateAssessment(lessonId: string, courseId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const r = readAssessment(form);
+  if ("error" in r) return { error: r.error, fieldErrors: r.fieldErrors };
+  const supabase = await createClient();
+  const { error } = await supabase.from("lessons").update(r.data).eq("id", lessonId);
+  if (error) return { error: "Couldn't save. Try again." };
+  revalidateCourse(courseId);
+  return { ok: true, message: "Saved" };
 }

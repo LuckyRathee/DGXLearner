@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Lock, PlayCircle } from "lucide-react";
 import { getProfile } from "@/lib/auth";
 import { getCourseBySlug, getMyProgress, hasAccess, progressFor } from "@/lib/data";
-import { Button, Card, Cover, LinkButton, Progress, cx } from "@/components/ui";
+import { Button, Card, Cover, LinkButton, Progress } from "@/components/ui";
+import { CurriculumList, countLabel } from "@/components/curriculum-list";
 import { formatPrice } from "@/lib/money";
-import { formatDuration, formatTotalDuration } from "@/lib/youtube";
+import { formatTotalDuration } from "@/lib/youtube";
 import { enrollFree } from "../actions";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ welcome?: string }> };
@@ -22,7 +22,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const { welcome } = await searchParams;
   const data = await getCourseBySlug(slug);
   if (!data) notFound();
-  const { course, lessons } = data;
+  const { course, lessons, curriculum } = data;
 
   const profile = await getProfile();
   const owns = await hasAccess(profile?.id, course.id, profile?.role === "admin");
@@ -32,7 +32,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const progress = progressFor(course.id, lessons.length, progressRows);
   const totalSeconds = lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0);
   const nextLesson = lessons.find((l) => !done.has(l.id)) ?? lessons[0];
-  const previews = lessons.filter((l) => l.is_preview);
+  const previews = lessons.filter((l) => l.kind === "video" && l.is_preview);
 
   return (
     <main className="site-container flex flex-col gap-10 pt-5 pb-16 sm:pt-8 sm:pb-24">
@@ -43,7 +43,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
       {welcome && owns ? (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#cfe3d7] bg-success-soft px-5 py-4">
           <p className="font-medium text-success">You&apos;re in. This course is now yours, for life.</p>
-          {lessons[0] ? <LinkButton href={`/courses/${slug}/${lessons[0].id}`} size="sm">Start lesson 1 →</LinkButton> : null}
+          {lessons[0] ? <LinkButton href={`/courses/${slug}/${lessons[0].id}`} size="sm">Start the course →</LinkButton> : null}
         </div>
       ) : null}
 
@@ -51,7 +51,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_400px] 2xl:gap-x-16">
         <div className="flex min-w-0 flex-col gap-3">
           <span className="label-mono num text-muted">
-            {lessons.length} lessons{totalSeconds ? ` · ${formatTotalDuration(totalSeconds)}` : ""}
+            {curriculum.modules.length} {curriculum.modules.length === 1 ? "module" : "modules"} · {lessons.length} {lessons.length === 1 ? "item" : "items"}
+            {totalSeconds ? ` · ${formatTotalDuration(totalSeconds)}` : ""}
             {course.status === "archived" ? " · Archived" : ""}
           </span>
           <h1 className="text-display font-semibold tracking-[-0.01em] break-words">{course.title}</h1>
@@ -64,56 +65,26 @@ export default async function CoursePage({ params, searchParams }: Props) {
           ) : null}
 
           <section aria-labelledby="lessons" className="flex flex-col gap-3">
-            <div className="flex items-baseline justify-between">
-              <h2 id="lessons" className="text-title font-semibold">Lessons</h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 id="lessons" className="text-title font-semibold">Course content</h2>
               {owns && lessons.length ? (
                 <span className="num text-small text-muted">{progress.completed} of {progress.total} complete</span>
+              ) : lessons.length ? (
+                <span className="num text-small text-muted">{curriculum.modules.length} {curriculum.modules.length === 1 ? "module" : "modules"} · {countLabel(lessons)}</span>
               ) : null}
             </div>
             {lessons.length === 0 ? (
               <p className="text-muted">Lessons coming soon.</p>
             ) : (
-              <ol className="overflow-hidden rounded-[8px] border border-line bg-surface">
-                {lessons.map((l, i) => {
-                  const open = owns || (l.is_preview && course.status === "published");
-                  const state = done.has(l.id) ? "done" : viewed.has(l.id) ? "viewed" : "todo";
-                  const row = (
-                    <>
-                      {owns ? (
-                        <span
-                          aria-label={state === "done" ? "Completed" : state === "viewed" ? "Started" : "Not started"}
-                          className={cx(
-                            "size-2.5 shrink-0 rounded-full border-[1.5px]",
-                            state === "done" ? "border-success bg-success" : state === "viewed" ? "border-accent" : "border-faint",
-                          )}
-                        />
-                      ) : open ? (
-                        <PlayCircle className="size-4 shrink-0 text-accent" strokeWidth={1.5} aria-hidden="true" />
-                      ) : (
-                        <Lock className="size-4 shrink-0 text-faint" strokeWidth={1.5} aria-label="Locked" />
-                      )}
-                      <span className="label-mono num w-6 shrink-0 text-muted">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
-                        <span className={cx("text-[15px] leading-5 sm:flex-1 sm:text-[14px]", !open && "text-muted")}>{l.title}</span>
-                        {!owns && l.is_preview ? <span className="label-mono text-[11px] text-accent-text">Free preview</span> : null}
-                      </span>
-                      <span className="label-mono num shrink-0 text-muted">{formatDuration(l.duration_seconds)}</span>
-                    </>
-                  );
-                  const cls = "flex min-h-14 items-center gap-3 border-b border-line px-4 py-3 last:border-b-0";
-                  return (
-                    <li key={l.id}>
-                      {open ? (
-                        <Link href={profile ? `/courses/${slug}/${l.id}` : `/login?next=/courses/${slug}/${l.id}`} className={cx(cls, "hover:bg-sunken")}>
-                          {row}
-                        </Link>
-                      ) : (
-                        <div className={cls}>{row}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
+              <CurriculumList
+                curriculum={curriculum}
+                slug={slug}
+                owns={owns}
+                signedIn={!!profile}
+                done={done}
+                viewed={viewed}
+                canOpen={(l) => owns || (l.kind === "video" && l.is_preview && course.status === "published")}
+              />
             )}
           </section>
         </div>
@@ -133,11 +104,11 @@ export default async function CoursePage({ params, searchParams }: Props) {
               <>
                 <div className="flex flex-col gap-2">
                   <Progress value={progress.pct} tone={progress.pct === 100 ? "success" : "accent"} />
-                  <span className="num text-small text-muted">{progress.completed} / {progress.total} lessons · {progress.pct}%</span>
+                  <span className="num text-small text-muted">{progress.completed} / {progress.total} done · {progress.pct}%{progress.pct === 100 ? " · Course complete" : ""}</span>
                 </div>
                 {nextLesson ? (
                   <LinkButton href={`/courses/${slug}/${nextLesson.id}`}>
-                    {progress.completed === 0 ? "Start course" : progress.pct === 100 ? "Watch again" : "Continue"} →
+                    {progress.completed === 0 ? "Start course" : progress.pct === 100 ? "Review course" : "Continue"} →
                   </LinkButton>
                 ) : null}
               </>
@@ -161,9 +132,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
                   <LinkButton href={profile ? `/checkout/${slug}` : `/login?next=/checkout/${slug}`}>Buy course</LinkButton>
                 )}
                 <ul className="flex flex-col gap-1.5 text-small text-muted">
-                  <li>{lessons.length} video lessons{totalSeconds ? `, ${formatTotalDuration(totalSeconds)} in total` : ""}</li>
-                  {previews.length ? <li>{previews.length} free preview {previews.length === 1 ? "lesson" : "lessons"}</li> : null}
-                  <li>Track your progress lesson by lesson</li>
+                  <li>{countLabel(lessons)}{totalSeconds ? `, ${formatTotalDuration(totalSeconds)} in total` : ""}</li>
+                  {previews.length ? <li>{previews.length} free preview {previews.length === 1 ? "video" : "videos"}</li> : null}
+                  {lessons.some((l) => l.kind !== "video") ? <li>Quizzes and graded tests to check what you learned</li> : <li>Track your progress lesson by lesson</li>}
                   {course.price > 0 ? <li>Have a coupon? Apply it at checkout.</li> : null}
                 </ul>
               </>

@@ -28,7 +28,7 @@ export function CourseCard({
           <>
             <Progress value={progress.pct} tone={done ? "success" : "accent"} height={2} />
             <span className={`label-mono num ${done ? "text-success" : "text-muted"}`}>
-              {done ? `✓ Completed · ${progress.total} / ${progress.total}` : `${progress.completed} / ${progress.total} lessons · ${progress.pct}%`}
+              {done ? `✓ Completed · ${progress.total} / ${progress.total}` : `${progress.completed} / ${progress.total} done · ${progress.pct}%`}
             </span>
           </>
         ) : (

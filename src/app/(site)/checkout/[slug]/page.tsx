@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getCourseBySlug, hasAccess } from "@/lib/data";
+import { countLabel } from "@/components/curriculum-list";
 import { Card, Cover } from "@/components/ui";
 import { formatTotalDuration } from "@/lib/youtube";
 import { CheckoutForm } from "./checkout-form";
@@ -35,7 +36,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-heading font-medium">{course.title}</span>
           <span className="label-mono num text-muted">
-            {lessons.length} lessons{total ? ` · ${formatTotalDuration(total)}` : ""}
+            {countLabel(lessons)}{total ? ` · ${formatTotalDuration(total)}` : ""}
           </span>
           <span className="text-small text-muted">Lifetime access</span>
         </div>

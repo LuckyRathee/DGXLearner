@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Course, Enrollment, Lesson, LessonProgress } from "@/lib/types";
+import { buildCurriculum, type Curriculum } from "@/lib/curriculum";
+import type { Course, Enrollment, Lesson, LessonProgress, Module } from "@/lib/types";
 
 export interface CourseSummary extends Course {
   lessonCount: number;
@@ -26,12 +27,22 @@ export async function listCourses(opts: { status?: "published" } = {}): Promise<
   }));
 }
 
-export async function getCourseBySlug(slug: string): Promise<{ course: Course; lessons: Lesson[] } | null> {
+/** A course with its modules. `lessons` is every item in course order (module, intro video, then position). */
+export async function getCourseBySlug(slug: string): Promise<{ course: Course; lessons: Lesson[]; curriculum: Curriculum } | null> {
   const supabase = await createClient();
   const { data: course } = await supabase.from("courses").select("*").eq("slug", slug).maybeSingle<Course>();
   if (!course) return null;
-  const { data: lessons } = await supabase.from("lessons").select("*").eq("course_id", course.id).order("position");
-  return { course, lessons: (lessons ?? []) as Lesson[] };
+  return { course, ...(await getCurriculum(course.id)) };
+}
+
+export async function getCurriculum(courseId: string): Promise<{ lessons: Lesson[]; curriculum: Curriculum }> {
+  const supabase = await createClient();
+  const [{ data: modules }, { data: lessons }] = await Promise.all([
+    supabase.from("modules").select("*").eq("course_id", courseId),
+    supabase.from("lessons").select("*").eq("course_id", courseId),
+  ]);
+  const curriculum = buildCurriculum((modules ?? []) as Module[], (lessons ?? []) as Lesson[]);
+  return { lessons: curriculum.ordered, curriculum };
 }
 
 export async function getMyEnrollments(userId: string): Promise<Enrollment[]> {

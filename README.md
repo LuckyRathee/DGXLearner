@@ -71,6 +71,20 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Building a course
+
+In `/admin/courses/<course>`, under **Course content**:
+
+- **Modules** group the course (for example one per week). Each module can have an optional **intro video** that plays first.
+- **Sub-modules** go inside a module and are one of:
+  - **Video**: a YouTube video or a whole playlist. It completes on its own once the learner has actually played 95% of it (or 95% of every video in a playlist). Skipped parts don't count.
+  - **Practice quiz**: always open, unlimited attempts. After each attempt the learner sees which answers were right, plus your explanations.
+  - **Graded test**: opens once every video before it in the course is watched. 2 attempts per day (resets at midnight India time). Learners see their score but not the answers.
+- Quizzes and tests have a **pass mark** and questions that are single choice, multiple choice, or typed answers. Typed answers match any accepted answer you list, ignoring capitals and extra spaces.
+- A course is complete when every video is watched and every quiz and test is passed.
+
+Grading, the test lock and the daily limit run in the database (`submit_quiz` in `supabase/migrations/0002_modules_quizzes.sql`), and answer keys are only readable by admins.
+
 ## Deploying
 
 Deploy to Vercel, add every variable from `.env.example` in the project settings, set `NEXT_PUBLIC_SITE_URL` to your domain, and point the Razorpay webhook at the deployed URL.
