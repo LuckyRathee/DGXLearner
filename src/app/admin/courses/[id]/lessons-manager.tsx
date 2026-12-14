@@ -14,7 +14,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { Check, GripVertical, Trash2 } from "lucide-react";
 import { Button, Field, FormMessage, Input, Textarea, cx } from "@/components/ui";
-import { formatDuration, parseYouTubeId, youTubeThumbnail } from "@/lib/youtube";
+import { formatDuration, isPlaylist, parseYouTubeId, youTubeThumbnail, youTubeWatchUrl } from "@/lib/youtube";
 import type { ActionState } from "@/lib/types";
 import { addLesson, deleteLesson, reorderLessons, togglePreview, updateLesson } from "../actions";
 
@@ -28,20 +28,21 @@ export interface AdminLesson {
 }
 
 function LessonFields({ lesson, fe }: { lesson?: AdminLesson; fe: Record<string, string> }) {
-  const [url, setUrl] = useState(lesson?.video_id ? `https://youtu.be/${lesson.video_id}` : "");
+  const [url, setUrl] = useState(lesson?.video_id ? youTubeWatchUrl(lesson.video_id) : "");
   const id = parseYouTubeId(url);
+  const thumb = id ? youTubeThumbnail(id) : null;
   const prefix = lesson?.id ?? "new";
   return (
     <div className="flex flex-wrap gap-5">
       <div className="flex min-w-0 flex-[999_1_300px] flex-col gap-4">
-        <Field label="YouTube link" htmlFor={`${prefix}-url`} error={fe.url}>
+        <Field label="YouTube link" hint="a video or a playlist" htmlFor={`${prefix}-url`} error={fe.url}>
           <Input id={`${prefix}-url`} name="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://youtu.be/…" className="font-mono text-[13px]" required />
         </Field>
         {url && !fe.url ? (
           id ? (
-            <p className="-mt-2 flex items-center gap-1.5 text-small text-success"><Check className="size-3.5" strokeWidth={2} aria-hidden="true" />Video ID {id}</p>
+            <p className="-mt-2 flex items-center gap-1.5 text-small text-success"><Check className="size-3.5" strokeWidth={2} aria-hidden="true" />{isPlaylist(id) ? `Playlist ${id.slice(5)}` : `Video ID ${id}`}</p>
           ) : (
-            <p className="-mt-2 text-small text-danger">That doesn&apos;t look like a YouTube video link.</p>
+            <p className="-mt-2 text-small text-danger">That doesn&apos;t look like a YouTube video or playlist link.</p>
           )
         ) : null}
         <Field label="Lesson title" htmlFor={`${prefix}-title`} error={fe.title}>
@@ -63,9 +64,11 @@ function LessonFields({ lesson, fe }: { lesson?: AdminLesson; fe: Record<string,
       <div className="flex w-full flex-col gap-1.5 sm:max-w-[280px] sm:flex-[1_1_220px]">
         <span className="text-small font-medium">Preview</span>
         <div className="flex aspect-video items-center justify-center overflow-hidden rounded-[4px] bg-theater-2">
-          {id ? (
+          {thumb ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={youTubeThumbnail(id)} alt="Video thumbnail" className="size-full object-cover" />
+            <img src={thumb} alt="Video thumbnail" className="size-full object-cover" />
+          ) : id ? (
+            <span className="label-mono text-faint">Playlist</span>
           ) : (
             <span className="text-small text-faint">Paste a link</span>
           )}

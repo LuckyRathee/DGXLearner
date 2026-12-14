@@ -136,7 +136,7 @@ function readLesson(form: FormData) {
     return { error: "Check the highlighted fields.", fieldErrors } as const;
   }
   const videoId = parseYouTubeId(parsed.data.url);
-  if (!videoId) return { error: "Check the highlighted fields.", fieldErrors: { url: "That doesn't look like a YouTube video link." } } as const;
+  if (!videoId) return { error: "Check the highlighted fields.", fieldErrors: { url: "That doesn't look like a YouTube video or playlist link." } } as const;
   const duration = parsed.data.duration ? parseDuration(parsed.data.duration) : null;
   if (parsed.data.duration && duration == null) return { error: "Check the highlighted fields.", fieldErrors: { duration: "Use mm:ss, like 12:30." } } as const;
   return { lesson: { title: parsed.data.title, description: parsed.data.description, duration_seconds: duration, is_preview: parsed.data.is_preview }, videoId } as const;
