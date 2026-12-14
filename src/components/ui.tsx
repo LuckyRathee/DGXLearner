@@ -198,11 +198,24 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return <div className={cx("rounded-[8px] border border-line bg-surface", className)} {...props} />;
 }
 
+/** The DGXAI mark: a D and an X cut from one shape, with the signal-orange corner. */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 303 171" aria-hidden="true" className={cx("h-[15px] w-auto shrink-0", className)}>
+      <path fill="currentColor" fillRule="evenodd" d="M0 0H130L186 55L242 0H303L217 85.5L303 171H242L186 116L130 171H0Z M42 43H114L156 85.5L114 128H42Z" />
+      <path fill="#d9480f" d="M244 85.5H303V143Z" />
+    </svg>
+  );
+}
+
 export function Wordmark({ suffix = "Learner" }: { suffix?: string }) {
   return (
-    <span className="flex items-baseline gap-2">
-      <span className="text-[17px] font-semibold tracking-[-0.01em]">DGXAI</span>
-      <span className="label-mono text-muted">{suffix}</span>
+    <span className="flex items-center gap-2.5">
+      <LogoMark />
+      <span className="flex items-baseline gap-2">
+        <span className="text-[17px] font-semibold tracking-[-0.01em]">DGXAI</span>
+        <span className="label-mono text-muted">{suffix}</span>
+      </span>
     </span>
   );
 }
