@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 
@@ -21,9 +21,13 @@ export async function requireUser(next?: string): Promise<Profile> {
   return profile;
 }
 
+/**
+ * The admin panel is reached only by typing /admin; nothing in the learner app links to it.
+ * Non-admins get a plain 404, so the panel doesn't reveal that it exists.
+ */
 export async function requireAdmin(): Promise<Profile> {
   const profile = await requireUser("/admin");
-  if (profile.role !== "admin") redirect("/home");
+  if (profile.role !== "admin") notFound();
   return profile;
 }
 

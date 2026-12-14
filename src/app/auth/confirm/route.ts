@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(to);
   }
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).single();
-  const target = safeNext(sp.get("next"), profile?.role === "admin" ? "/admin" : "/home");
+  // Admins reach the panel only via /admin, which sets next=/admin.
+  const target = safeNext(sp.get("next"), "/home");
   return NextResponse.redirect(new URL(target, request.nextUrl.origin));
 }

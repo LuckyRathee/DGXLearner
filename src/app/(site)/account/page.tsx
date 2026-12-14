@@ -24,7 +24,7 @@ export default async function AccountPage() {
   const orders = (data ?? []) as Array<Order & { courses: { slug: string } | null }>;
 
   return (
-    <main className="mx-auto flex max-w-[760px] flex-col gap-10 px-5 pt-12 pb-24 sm:px-8">
+    <main className="mx-auto flex w-full max-w-[760px] flex-col gap-8 sm:gap-10 px-5 pt-8 pb-16 sm:pt-12 sm:pb-24 sm:px-8">
       <h1 className="text-display font-semibold tracking-[-0.01em]">Account</h1>
 
       <section className="flex flex-col gap-4">
@@ -42,7 +42,7 @@ export default async function AccountPage() {
         <h2 className="text-title font-semibold">Purchases</h2>
         {orders.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
+            <table className="rtable w-full md:min-w-[560px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
               <thead>
                 <tr className="label-mono text-[11px] text-muted">
                   <th scope="col" className="border-b border-line bg-paper px-4 py-3 text-left font-medium">Course</th>
@@ -55,13 +55,13 @@ export default async function AccountPage() {
               <tbody className="num">
                 {orders.map((o) => (
                   <tr key={o.id}>
-                    <td className="border-b border-line px-4 py-3">
+                    <td className="rt-main border-b border-line px-4 py-3">
                       {o.courses ? <Link href={`/courses/${o.courses.slug}`} className="font-medium hover:text-accent-text">{o.course_title}</Link> : o.course_title}
                     </td>
-                    <td className="border-b border-line px-4 py-3 text-muted">{date.format(new Date(o.paid_at ?? o.created_at))}</td>
-                    <td className="border-b border-line px-4 py-3 font-mono text-muted">{o.coupon_code ?? "—"}</td>
-                    <td className="border-b border-line px-4 py-3 text-right font-mono">{formatAmount(o.amount)}</td>
-                    <td className="border-b border-line px-4 py-3"><StatusLabel status={o.status} /></td>
+                    <td data-label="Date" className="border-b border-line px-4 py-3 text-muted">{date.format(new Date(o.paid_at ?? o.created_at))}</td>
+                    <td data-label="Coupon" className="border-b border-line px-4 py-3 font-mono text-muted">{o.coupon_code ?? "—"}</td>
+                    <td data-label="Amount" className="border-b border-line px-4 py-3 text-right font-mono">{formatAmount(o.amount)}</td>
+                    <td data-label="Status" className="border-b border-line px-4 py-3"><StatusLabel status={o.status} /></td>
                   </tr>
                 ))}
               </tbody>

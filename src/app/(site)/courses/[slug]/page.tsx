@@ -35,7 +35,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const previews = lessons.filter((l) => l.is_preview);
 
   return (
-    <main className="mx-auto flex max-w-[1120px] flex-col gap-10 px-5 pt-8 pb-24 sm:px-8">
+    <main className="site-container flex flex-col gap-10 pt-5 pb-16 sm:pt-8 sm:pb-24">
       <Link href={owns ? "/home" : "/courses"} className="text-small text-muted hover:text-ink">
         ← {owns ? "Home" : "All courses"}
       </Link>
@@ -47,16 +47,18 @@ export default async function CoursePage({ params, searchParams }: Props) {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-10">
-        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-8">
-          <div className="flex flex-col gap-3">
-            <span className="label-mono num text-muted">
-              {lessons.length} lessons{totalSeconds ? ` · ${formatTotalDuration(totalSeconds)}` : ""}
-              {course.status === "archived" ? " · Archived" : ""}
-            </span>
-            <h1 className="text-display font-semibold tracking-[-0.01em]">{course.title}</h1>
-            {course.summary ? <p className="max-w-[68ch] text-[17px] leading-7 text-ink-2">{course.summary}</p> : null}
-          </div>
+      {/* Phones and tablets: title, then the buy/progress card, then lessons. Desktop: card in a sticky right column. */}
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <span className="label-mono num text-muted">
+            {lessons.length} lessons{totalSeconds ? ` · ${formatTotalDuration(totalSeconds)}` : ""}
+            {course.status === "archived" ? " · Archived" : ""}
+          </span>
+          <h1 className="text-display font-semibold tracking-[-0.01em] break-words">{course.title}</h1>
+          {course.summary ? <p className="max-w-[68ch] text-[16px] leading-7 text-ink-2 sm:text-[17px]">{course.summary}</p> : null}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-8 lg:col-start-1">
           {course.description ? (
             <div className="max-w-[68ch] whitespace-pre-line text-ink-2">{course.description}</div>
           ) : null}
@@ -90,13 +92,15 @@ export default async function CoursePage({ params, searchParams }: Props) {
                       ) : (
                         <Lock className="size-4 shrink-0 text-faint" strokeWidth={1.5} aria-label="Locked" />
                       )}
-                      <span className="label-mono num w-6 text-muted">{String(i + 1).padStart(2, "0")}</span>
-                      <span className={cx("flex-1 text-[14px] leading-5", !open && "text-muted")}>{l.title}</span>
-                      {!owns && l.is_preview ? <span className="label-mono text-[11px] text-accent-text">Free preview</span> : null}
-                      <span className="label-mono num text-muted">{formatDuration(l.duration_seconds)}</span>
+                      <span className="label-mono num w-6 shrink-0 text-muted">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
+                        <span className={cx("text-[15px] leading-5 sm:flex-1 sm:text-[14px]", !open && "text-muted")}>{l.title}</span>
+                        {!owns && l.is_preview ? <span className="label-mono text-[11px] text-accent-text">Free preview</span> : null}
+                      </span>
+                      <span className="label-mono num shrink-0 text-muted">{formatDuration(l.duration_seconds)}</span>
                     </>
                   );
-                  const cls = "flex items-center gap-3 border-b border-line px-4 py-3 last:border-b-0";
+                  const cls = "flex min-h-14 items-center gap-3 border-b border-line px-4 py-3 last:border-b-0";
                   return (
                     <li key={l.id}>
                       {open ? (
@@ -114,14 +118,17 @@ export default async function CoursePage({ params, searchParams }: Props) {
           </section>
         </div>
 
-        <aside className="flex-[1_1_300px] lg:max-w-[340px]">
-          <Card className="sticky top-6 flex flex-col gap-5 p-5">
-            {course.thumbnail_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={course.thumbnail_url} alt="" className="aspect-video w-full rounded-[6px] object-cover" />
-            ) : (
-              <Cover title={course.title} />
-            )}
+        <aside className="row-start-2 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <Card className="flex flex-col gap-5 p-4 sm:p-5 lg:sticky lg:top-24">
+            {/* The cover only earns its space in the desktop side column. */}
+            <div className="max-lg:hidden">
+              {course.thumbnail_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={course.thumbnail_url} alt="" className="aspect-video w-full rounded-[6px] object-cover" />
+              ) : (
+                <Cover title={course.title} />
+              )}
+            </div>
             {owns ? (
               <>
                 <div className="flex flex-col gap-2">

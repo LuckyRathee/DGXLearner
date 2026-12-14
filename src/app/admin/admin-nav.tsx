@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGrid, MonitorPlay, ReceiptIndianRupee, TicketPercent, Users } from "lucide-react";
@@ -13,12 +14,49 @@ const items = [
   { href: "/admin/learners", label: "Learners", icon: Users },
 ];
 
-export function AdminNav() {
+export function AdminNav({ variant }: { variant: "sidebar" | "tabs" }) {
   const path = usePathname();
+  const activeRef = useRef<HTMLAnchorElement>(null);
+
+  // Keep the current tab in view in the scrolling strip.
+  useEffect(() => {
+    if (variant === "tabs") activeRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [path, variant]);
+
+  const isActive = (href: string, exact?: boolean) => (exact ? path === href : path === href || path.startsWith(href + "/"));
+
+  if (variant === "tabs") {
+    return (
+      <nav aria-label="Admin" className="scrollbar-none overflow-x-auto">
+        <ul className="flex min-w-max gap-1 px-2">
+          {items.map(({ href, label, icon: Icon, exact }) => {
+            const active = isActive(href, exact);
+            return (
+              <li key={href}>
+                <Link
+                  ref={active ? activeRef : undefined}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cx(
+                    "-mb-px flex h-11 items-center gap-2 border-b-2 px-3 text-[14px]",
+                    active ? "border-accent font-medium text-ink" : "border-transparent text-muted",
+                  )}
+                >
+                  <Icon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                  {label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
+
   return (
-    <nav aria-label="Admin" className="flex flex-col gap-0.5 text-[14px] max-md:flex-row max-md:flex-wrap">
+    <nav aria-label="Admin" className="flex flex-col gap-0.5 text-[14px]">
       {items.map(({ href, label, icon: Icon, exact }) => {
-        const active = exact ? path === href : path === href || path.startsWith(href + "/");
+        const active = isActive(href, exact);
         return (
           <Link
             key={href}

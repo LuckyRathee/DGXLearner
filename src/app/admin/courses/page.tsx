@@ -38,13 +38,13 @@ export default async function AdminCourses({ searchParams }: { searchParams: Pro
         description="Create, price, publish and organise what learners see."
         actions={<LinkButton href="/admin/courses/new" size="sm">+ New course</LinkButton>}
       />
-      <nav aria-label="Filter by status" className="flex gap-6 border-b border-line text-[14px]">
+      <nav aria-label="Filter by status" className="scrollbar-none flex gap-6 overflow-x-auto border-b border-line text-[14px]">
         {filters.map((f) => (
           <Link
             key={f.key}
             href={f.key === "all" ? "/admin/courses" : `/admin/courses?status=${f.key}`}
             aria-current={status === f.key ? "page" : undefined}
-            className={cx("-mb-px flex h-10 items-center gap-1.5 border-b-2", status === f.key ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink")}
+            className={cx("-mb-px flex h-11 shrink-0 items-center whitespace-nowrap gap-1.5 border-b-2", status === f.key ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink")}
           >
             {f.label} <span className="font-mono text-[12px] text-muted">{counts[f.key]}</span>
           </Link>
@@ -61,7 +61,7 @@ export default async function AdminCourses({ searchParams }: { searchParams: Pro
         <p className="text-muted">No {status} courses.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
+          <table className="rtable w-full md:min-w-[760px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
             <thead>
               <tr className="label-mono text-[11px] text-muted">
                 <th scope="col" style={{ width: "42%" }} className="border-b border-line bg-paper px-4 py-3 text-left font-medium">Course</th>
@@ -75,7 +75,7 @@ export default async function AdminCourses({ searchParams }: { searchParams: Pro
             <tbody className="num">
               {shown.map((c) => (
                 <tr key={c.id} className="hover:bg-paper/70">
-                  <th scope="row" className="border-b border-line px-4 py-3 text-left font-normal">
+                  <th scope="row" className="rt-main border-b border-line px-4 py-3 text-left font-normal">
                     <Link href={`/admin/courses/${c.id}`} className={cx("flex items-center gap-3", c.status === "archived" && "opacity-60")}>
                       <Cover title={c.title} size="sm" className="w-14 shrink-0 !p-1.5" />
                       <span className="flex min-w-0 flex-col">
@@ -84,11 +84,11 @@ export default async function AdminCourses({ searchParams }: { searchParams: Pro
                       </span>
                     </Link>
                   </th>
-                  <td className="border-b border-line px-4 py-3"><StatusLabel status={c.status} /></td>
-                  <td className="border-b border-line px-4 py-3 text-right font-mono">{formatPrice(c.price)}</td>
-                  <td className="border-b border-line px-4 py-3 text-right">{c.lessons.length}</td>
-                  <td className="border-b border-line px-4 py-3 text-right">{learnerCount.get(c.id) ?? 0}</td>
-                  <td className="border-b border-line px-4 py-3 text-muted">{date.format(new Date(c.updated_at))}</td>
+                  <td data-label="Status" className="border-b border-line px-4 py-3"><StatusLabel status={c.status} /></td>
+                  <td data-label="Price" className="border-b border-line px-4 py-3 text-right font-mono">{formatPrice(c.price)}</td>
+                  <td data-label="Lessons" className="border-b border-line px-4 py-3 text-right">{c.lessons.length}</td>
+                  <td data-label="Learners" className="border-b border-line px-4 py-3 text-right">{learnerCount.get(c.id) ?? 0}</td>
+                  <td data-label="Updated" className="border-b border-line px-4 py-3 text-muted">{date.format(new Date(c.updated_at))}</td>
                 </tr>
               ))}
             </tbody>

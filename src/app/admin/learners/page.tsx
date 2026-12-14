@@ -30,15 +30,15 @@ export default async function LearnersPage({ searchParams }: { searchParams: Pro
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Learners" description="Everyone who has signed in." />
-      <form className="flex gap-2" role="search">
+      <form className="flex gap-2 sm:max-w-80" role="search">
         <label htmlFor="q" className="sr-only">Search learners</label>
-        <input id="q" name="q" defaultValue={q} placeholder="Search by name or email" className="h-9 w-72 rounded-[6px] border border-line-strong bg-surface px-3 text-small" />
+        <input id="q" name="q" defaultValue={q} type="search" placeholder="Search by name or email" className="h-11 w-full rounded-[6px] border border-line-strong bg-surface px-3 text-[16px] sm:h-9 sm:text-small" />
       </form>
       {people.length === 0 ? (
         <EmptyState title={q ? "No matches" : "No learners yet"} body={q ? "Try another name or email." : "People appear here after they sign in for the first time."} />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
+          <table className="rtable w-full md:min-w-[720px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
             <thead>
               <tr className="label-mono text-[11px] text-muted">
                 <th scope="col" style={{ width: "40%" }} className="border-b border-line bg-paper px-4 py-3 text-left font-medium">Learner</th>
@@ -51,16 +51,16 @@ export default async function LearnersPage({ searchParams }: { searchParams: Pro
             <tbody className="num">
               {people.map((p) => (
                 <tr key={p.id} className="hover:bg-paper/70">
-                  <th scope="row" className="border-b border-line px-4 py-3 text-left font-normal">
+                  <th scope="row" className="rt-main border-b border-line px-4 py-3 text-left font-normal">
                     <Link href={`/admin/learners/${p.id}`} className="flex flex-col">
                       <span className="font-medium hover:text-accent-text">{p.full_name || p.email}</span>
                       {p.full_name ? <span className="text-muted">{p.email}</span> : null}
                     </Link>
                   </th>
-                  <td className="border-b border-line px-4 py-3 text-muted">{date.format(new Date(p.created_at))}</td>
-                  <td className="border-b border-line px-4 py-3 text-right">{owns.get(p.id) ?? 0}</td>
-                  <td className="border-b border-line px-4 py-3 text-right">{lessons.get(p.id) ?? 0}</td>
-                  <td className="border-b border-line px-4 py-3 label-mono text-[11px] text-muted">{p.role}</td>
+                  <td data-label="Joined" className="border-b border-line px-4 py-3 text-muted">{date.format(new Date(p.created_at))}</td>
+                  <td data-label="Courses" className="border-b border-line px-4 py-3 text-right">{owns.get(p.id) ?? 0}</td>
+                  <td data-label="Lessons done" className="border-b border-line px-4 py-3 text-right">{lessons.get(p.id) ?? 0}</td>
+                  <td data-label="Role" className="border-b border-line px-4 py-3 label-mono text-[11px] text-muted">{p.role}</td>
                 </tr>
               ))}
             </tbody>

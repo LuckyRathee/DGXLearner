@@ -42,7 +42,7 @@ export default async function LearnerPage({ params }: { params: Promise<{ id: st
           <Link href="/admin/learners" className="hover:text-ink">Learners</Link> / {person.full_name || person.email}
         </nav>
         <div className="flex flex-col gap-0.5">
-          <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.01em]">{person.full_name || person.email}</h1>
+          <h1 className="text-[24px] leading-8 font-semibold tracking-[-0.01em] break-words sm:text-[28px] sm:leading-9">{person.full_name || person.email}</h1>
           <p className="text-small text-muted">{person.email} · joined {date.format(new Date(person.created_at))} · <span className="label-mono text-[11px]">{person.role}</span></p>
         </div>
       </div>
@@ -58,11 +58,11 @@ export default async function LearnerPage({ params }: { params: Promise<{ id: st
               const pct = total ? Math.round((done / total) * 100) : 0;
               return (
                 <li key={e.course_id} className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line px-4 py-3 last:border-b-0">
-                  <div className="flex min-w-[220px] flex-1 flex-col">
+                  <div className="flex min-w-0 flex-[1_1_220px] flex-col">
                     <span className="font-medium">{c?.title ?? "Deleted course"}</span>
                     <span className="text-small text-muted">{sourceLabel[e.source]} · {date.format(new Date(e.granted_at))}{e.revoked_at ? " · Revoked" : ""}</span>
                   </div>
-                  <div className="flex w-48 flex-col gap-1">
+                  <div className="flex w-full flex-col gap-1 sm:w-48">
                     <Progress value={pct} height={2} tone={pct === 100 ? "success" : "accent"} />
                     <span className="num text-[12px] text-muted">{done} / {total} lessons</span>
                   </div>
@@ -81,7 +81,7 @@ export default async function LearnerPage({ params }: { params: Promise<{ id: st
         {grantable.length ? (
           <Card className="flex flex-col gap-2 p-4">
             <form action={grantCourse.bind(null, id)} className="flex flex-wrap items-end gap-3">
-              <div className="flex min-w-[240px] flex-1 flex-col gap-1.5">
+              <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1.5">
                 <label htmlFor="grant" className="text-small font-medium">Grant access without payment</label>
                 <Select id="grant" name="course_id" required defaultValue="">
                   <option value="" disabled>Choose a course</option>
@@ -90,7 +90,7 @@ export default async function LearnerPage({ params }: { params: Promise<{ id: st
                   ))}
                 </Select>
               </div>
-              <Button size="sm" className="h-[42px]">Grant access</Button>
+              <Button size="sm" className="h-[42px] max-sm:w-full">Grant access</Button>
             </form>
             <p className="text-small text-muted">For team members, sponsored learners or support cases. It&apos;s recorded with your name.</p>
           </Card>
@@ -102,12 +102,12 @@ export default async function LearnerPage({ params }: { params: Promise<{ id: st
         {orders.length ? (
           <ul className="overflow-hidden rounded-[8px] border border-line bg-surface text-small">
             {orders.map((o) => (
-              <li key={o.id} className="num flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-line px-4 py-3 last:border-b-0">
-                <span className="w-28 text-muted">{date.format(new Date(o.paid_at ?? o.created_at))}</span>
-                <span className="min-w-[180px] flex-1">{o.course_title}</span>
-                <span className="w-24 font-mono text-muted">{o.coupon_code ?? ""}</span>
-                <span className="w-20 text-right font-mono">{formatAmount(o.amount)}</span>
-                <span className="w-24"><StatusLabel status={o.status} /></span>
+              <li key={o.id} className="num grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-line px-4 py-3 last:border-b-0 md:flex md:items-center md:gap-x-6">
+                <span className="order-3 text-small text-muted md:order-none md:w-28">{date.format(new Date(o.paid_at ?? o.created_at))}</span>
+                <span className="order-1 min-w-0 md:order-none md:flex-1">{o.course_title}</span>
+                <span className="order-4 justify-self-end font-mono text-small text-muted md:order-none md:w-24 md:justify-self-auto">{o.coupon_code ?? ""}</span>
+                <span className="order-2 text-right font-mono md:order-none md:w-20">{formatAmount(o.amount)}</span>
+                <span className="order-5 md:order-none md:w-24"><StatusLabel status={o.status} /></span>
               </li>
             ))}
           </ul>

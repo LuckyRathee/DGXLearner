@@ -50,6 +50,8 @@ Sign in once through `/login`, then run in the SQL Editor:
 update public.profiles set role = 'admin' where email = 'you@example.com';
 ```
 
+The admin panel is at `/admin`. Nothing in the learner app links to it, so bookmark it. Signed-out visitors are sent to the login page and then back to `/admin`; signed-in non-admins see a 404.
+
 ### 4. Razorpay
 
 1. **Account & Settings → API Keys:** generate test keys and put them in `.env.local`.

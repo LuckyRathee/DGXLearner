@@ -62,6 +62,42 @@
   }
 }
 
+/* Slightly smaller headings on phones; body text stays the same. */
+@media (max-width: 639.98px) {
+  :root {
+    --text-display: 27px;
+    --text-display--line-height: 34px;
+    --text-title: 20px;
+    --text-title--line-height: 28px;
+  }
+}
+
+/* Page container shared by learner pages: wider on very large screens. */
+@utility site-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1120px;
+  padding-inline: 20px;
+  @media (width >= 40rem) {
+    padding-inline: 32px;
+  }
+  @media (width >= 96rem) {
+    max-width: 1280px;
+  }
+}
+
+/* Space for fixed bottom bars plus the iPhone home indicator. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility label-mono {
   font-family: var(--font-mono);
   font-size: 12px;
@@ -72,6 +108,71 @@
 
 @utility num {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Responsive tables: a normal table from 768px up; below that each row becomes a card
+ * with "LABEL  value" lines. Give cells data-label="…"; the row's main cell gets .rt-main.
+ * Unlayered on purpose so it wins over the Tailwind utilities on the cells.
+ */
+@media (max-width: 767.98px) {
+  .rtable {
+    display: block;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .rtable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rtable tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rtable tr {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-surface);
+  }
+  .rtable td,
+  .rtable th {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0;
+    border: 0;
+    text-align: right;
+    min-width: 0;
+  }
+  .rtable .rt-main {
+    order: -1;
+    display: block;
+    text-align: left;
+    padding-bottom: 4px;
+  }
+  .rtable [data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    text-align: left;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

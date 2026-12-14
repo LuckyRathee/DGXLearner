@@ -51,13 +51,13 @@ export default async function AdminOverview() {
         {orders.length ? (
           <ul className="overflow-hidden rounded-[8px] border border-line bg-surface">
             {orders.map((o) => (
-              <li key={o.id} className="num flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-line px-4 py-3 text-small last:border-b-0">
-                <span className="w-32 text-muted">{date.format(new Date(o.paid_at ?? o.created_at))}</span>
-                <span className="min-w-0 flex-1 truncate">{o.profiles?.full_name || o.profiles?.email || "Deleted user"}</span>
-                <span className="min-w-0 flex-1 truncate text-muted">{o.course_title}</span>
-                <span className="w-20 font-mono text-muted">{o.coupon_code ?? ""}</span>
-                <span className="w-20 text-right font-mono">{formatAmount(o.amount)}</span>
-                <span className="w-24"><StatusLabel status={o.status} /></span>
+              <li key={o.id} className="num grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-line px-4 py-3 text-small last:border-b-0 md:flex md:items-center md:gap-x-5">
+                <span className="order-5 text-[12px] text-muted md:order-none md:w-32 md:text-small">{date.format(new Date(o.paid_at ?? o.created_at))}</span>
+                <span className="order-1 min-w-0 truncate font-medium md:order-none md:flex-1 md:font-normal">{o.profiles?.full_name || o.profiles?.email || "Deleted user"}</span>
+                <span className="order-3 min-w-0 truncate text-muted md:order-none md:flex-1">{o.course_title}</span>
+                <span className="order-6 text-right font-mono text-[12px] text-muted md:order-none md:w-20 md:text-left md:text-small">{o.coupon_code ?? ""}</span>
+                <span className="order-2 text-right font-mono md:order-none md:w-20">{formatAmount(o.amount)}</span>
+                <span className="order-4 justify-self-end md:order-none md:w-24 md:justify-self-auto"><StatusLabel status={o.status} /></span>
               </li>
             ))}
           </ul>

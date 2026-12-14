@@ -37,10 +37,10 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         actions={<a href={`/admin/sales/export?${qs({})}`} className={buttonClass("secondary", "sm")}>Export CSV</a>}
       />
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line">
-        <nav aria-label="Date range" className="flex gap-5 text-[14px]">
+        <nav aria-label="Date range" className="scrollbar-none -mx-4 flex max-w-[calc(100%+2rem)] gap-5 overflow-x-auto px-4 text-[14px] sm:mx-0 sm:max-w-full sm:px-0">
           {RANGES.map((r) => (
             <Link key={r.key} href={`/admin/sales?${qs({ range: r.key })}`} aria-current={range === r.key ? "page" : undefined}
-              className={cx("-mb-px flex h-10 items-center border-b-2", range === r.key ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink")}>
+              className={cx("-mb-px flex h-11 shrink-0 items-center whitespace-nowrap border-b-2", range === r.key ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink")}>
               {r.label}
             </Link>
           ))}
@@ -68,7 +68,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         <EmptyState title="No orders in this period" body="Try a longer date range." />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
+          <table className="rtable w-full md:min-w-[860px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
             <thead>
               <tr className="label-mono text-[11px] text-muted">
                 <th scope="col" style={{ width: "18%" }} className="border-b border-line bg-paper px-4 py-3 text-left font-medium">Date</th>
@@ -82,19 +82,19 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
             <tbody className="num">
               {orders.map((o) => (
                 <tr key={o.id}>
-                  <td className="border-b border-line px-4 py-3 text-muted">{date.format(new Date(o.paid_at ?? o.created_at))}</td>
-                  <td className="border-b border-line px-4 py-3">
+                  <td data-label="Date" className="border-b border-line px-4 py-3 text-muted">{date.format(new Date(o.paid_at ?? o.created_at))}</td>
+                  <td className="rt-main border-b border-line px-4 py-3 font-medium">
                     {o.user_id ? (
                       <Link href={`/admin/learners/${o.user_id}`} className="hover:text-accent-text">{o.profiles?.full_name || o.profiles?.email}</Link>
                     ) : "Deleted user"}
                   </td>
-                  <td className="border-b border-line px-4 py-3">{o.course_title}</td>
-                  <td className="border-b border-line px-4 py-3 font-mono text-muted">{o.coupon_code ?? "—"}</td>
-                  <td className="border-b border-line px-4 py-3 text-right font-mono">
+                  <td data-label="Course" className="border-b border-line px-4 py-3">{o.course_title}</td>
+                  <td data-label="Coupon" className="border-b border-line px-4 py-3 font-mono text-muted">{o.coupon_code ?? "—"}</td>
+                  <td data-label="Amount" className="border-b border-line px-4 py-3 text-right font-mono">
                     {formatAmount(o.amount)}
                     {o.discount ? <span className="block text-[11px] text-muted">−{formatAmount(o.discount)}</span> : null}
                   </td>
-                  <td className="border-b border-line px-4 py-3"><StatusLabel status={o.status} /></td>
+                  <td data-label="Status" className="border-b border-line px-4 py-3"><StatusLabel status={o.status} /></td>
                 </tr>
               ))}
             </tbody>

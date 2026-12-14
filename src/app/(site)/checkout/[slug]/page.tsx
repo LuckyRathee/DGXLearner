@@ -22,17 +22,17 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   const total = lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0);
 
   return (
-    <main className="mx-auto flex max-w-[1120px] flex-col gap-8 px-5 pt-8 pb-24 sm:px-8">
+    <main className="site-container flex flex-col gap-8 pt-5 pb-16 sm:pt-8 sm:pb-24">
       <Link href={`/courses/${slug}`} className="text-small text-muted hover:text-ink">← Back to course</Link>
       <h1 className="text-display font-semibold tracking-[-0.01em]">Checkout</h1>
-      <Card className="flex max-w-[620px] flex-wrap items-center gap-5 p-4">
+      <Card className="flex max-w-[620px] items-center gap-4 p-3 sm:gap-5 sm:p-4">
         {course.thumbnail_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={course.thumbnail_url} alt="" className="aspect-video w-44 rounded-[6px] object-cover" />
+          <img src={course.thumbnail_url} alt="" className="aspect-video w-24 shrink-0 rounded-[6px] object-cover sm:w-44" />
         ) : (
-          <Cover title={course.title} size="sm" className="w-44" />
+          <Cover title={course.title} size="sm" className="w-24 shrink-0 sm:w-44" />
         )}
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <span className="text-heading font-medium">{course.title}</span>
           <span className="label-mono num text-muted">
             {lessons.length} lessons{total ? ` · ${formatTotalDuration(total)}` : ""}

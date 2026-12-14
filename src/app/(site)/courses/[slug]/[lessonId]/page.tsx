@@ -47,24 +47,30 @@ export default async function LessonPage({ params }: Props) {
   return (
     <main className="flex flex-col">
       <RecordView courseId={course.id} lessonId={lesson.id} enabled={owns} />
-      <div className="flex h-14 items-center justify-between gap-6 border-b border-line px-5 sm:px-6">
-        <Link href={`/courses/${slug}`} className="truncate font-medium hover:text-accent-text">
+      <div className="flex h-12 items-center justify-between gap-4 border-b border-line px-4 sm:h-14 sm:gap-6 sm:px-6">
+        <Link href={`/courses/${slug}`} className="min-w-0 truncate text-[14px] font-medium hover:text-accent-text sm:text-[15px]">
           ← {course.title}
         </Link>
         {owns ? (
           <div className="flex shrink-0 items-center gap-3">
-            <div className="w-28 max-sm:hidden"><Progress value={progress.pct} /></div>
-            <span className="label-mono num text-muted">{progress.completed} / {progress.total} · {progress.pct}%</span>
+            <div className="w-28 max-md:hidden"><Progress value={progress.pct} /></div>
+            <span className="label-mono num text-muted">
+              <span className="max-sm:hidden">{progress.completed} / {progress.total} · </span>
+              {progress.pct}%
+            </span>
           </div>
         ) : (
-          <Link href={`/courses/${slug}`} className="label-mono shrink-0 text-accent-text hover:underline">Free preview · Buy course</Link>
+          <Link href={`/courses/${slug}`} className="label-mono shrink-0 text-accent-text hover:underline">
+            <span className="max-sm:hidden">Free preview · </span>Buy course
+          </Link>
         )}
       </div>
 
-      <div className="flex flex-wrap items-start">
-        <div className="min-w-0 flex-[999_1_640px]">
-          <div className="bg-theater p-4 sm:p-8">
-            <div className="mx-auto aspect-video max-w-[880px] overflow-hidden rounded-[4px] bg-theater-2">
+      {/* Below 1024px the lesson list follows the content; from 1024px it is a right-hand column. */}
+      <div className="grid items-start lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0">
+          <div className="bg-theater sm:p-6 lg:p-8">
+            <div className="mx-auto aspect-video max-w-[880px] overflow-hidden bg-theater-2 sm:rounded-[4px] 2xl:max-w-[1040px]">
               {video?.provider === "youtube" ? (
                 <iframe
                   src={youTubeEmbedUrl(video.video_id)}
@@ -82,12 +88,12 @@ export default async function LessonPage({ params }: Props) {
             </div>
           </div>
 
-          <div className="mx-auto flex max-w-[880px] flex-col gap-6 px-5 py-8 sm:px-8">
+          <div className="mx-auto flex max-w-[880px] flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-8 sm:py-8 2xl:max-w-[1040px]">
             <div className="flex flex-col gap-1.5">
               <span className="label-mono num text-muted">
-                Lesson {String(index + 1).padStart(2, "0")} · {formatDuration(lesson.duration_seconds)}
+                Lesson {String(index + 1).padStart(2, "0")} of {lessons.length} · {formatDuration(lesson.duration_seconds)}
               </span>
-              <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.01em]">{lesson.title}</h1>
+              <h1 className="text-[22px] leading-7 font-semibold tracking-[-0.01em] break-words sm:text-[28px] sm:leading-9">{lesson.title}</h1>
             </div>
             {lesson.description ? <p className="max-w-[68ch] whitespace-pre-line text-ink-2">{lesson.description}</p> : null}
             <LessonActions
@@ -102,7 +108,8 @@ export default async function LessonPage({ params }: Props) {
           </div>
         </div>
 
-        <aside aria-label="Lessons" className="flex-[1_1_320px] self-stretch border-l border-line bg-surface max-lg:border-t max-lg:border-l-0">
+        <aside aria-label="Lessons" className="self-stretch border-t border-line bg-surface lg:border-t-0 lg:border-l">
+          <div className="lg:sticky lg:top-16 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto">
           <div className="flex items-baseline justify-between px-5 pt-5 pb-3">
             <span className="label-mono font-medium">Lessons</span>
             {owns ? <span className="num text-small text-muted">{progress.completed} of {progress.total} complete</span> : null}
@@ -127,12 +134,12 @@ export default async function LessonPage({ params }: Props) {
                   ) : (
                     <Lock className="size-3 shrink-0 text-faint" strokeWidth={1.5} aria-label="Locked" />
                   )}
-                  <span className="label-mono num w-5 text-muted">{String(i + 1).padStart(2, "0")}</span>
-                  <span className={cx("flex-1 text-[14px] leading-5", current && "font-semibold", !open && "text-muted")}>{l.title}</span>
-                  <span className="label-mono num text-muted">{formatDuration(l.duration_seconds)}</span>
+                  <span className="label-mono num w-5 shrink-0 text-muted">{String(i + 1).padStart(2, "0")}</span>
+                  <span className={cx("min-w-0 flex-1 text-[14px] leading-5", current && "font-semibold", !open && "text-muted")}>{l.title}</span>
+                  <span className="label-mono num shrink-0 text-muted">{formatDuration(l.duration_seconds)}</span>
                 </>
               );
-              const cls = cx("flex items-center gap-3 rounded-[6px] px-3 py-2.5", current && "bg-sunken");
+              const cls = cx("flex min-h-12 items-center gap-3 rounded-[6px] px-3 py-2.5", current && "bg-sunken");
               return (
                 <li key={l.id}>
                   {open ? (
@@ -146,8 +153,11 @@ export default async function LessonPage({ params }: Props) {
               );
             })}
           </ol>
+          </div>
         </aside>
       </div>
+      {/* Room for the phone action bar. */}
+      <div aria-hidden="true" className="h-[calc(76px+env(safe-area-inset-bottom))] sm:hidden" />
     </main>
   );
 }

@@ -37,14 +37,14 @@ export default async function EditCouponPage({ params }: { params: Promise<{ id:
           <Link href="/admin/coupons" className="hover:text-ink">Coupons</Link> / {coupon.code}
         </nav>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-mono text-[28px] leading-9 font-medium">{coupon.code}</h1>
+          <h1 className="font-mono text-[24px] leading-8 font-medium break-all sm:text-[28px] sm:leading-9">{coupon.code}</h1>
           <StatusLabel status={couponState(coupon)} />
           <span className="text-muted">{discountLabel(coupon)}</span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-start gap-10">
-        <div className="min-w-0 flex-[999_1_420px]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
           <CouponForm
             action={updateCoupon.bind(null, coupon.id)}
             coupon={coupon}
@@ -53,7 +53,7 @@ export default async function EditCouponPage({ params }: { params: Promise<{ id:
             submitLabel="Save coupon"
           />
         </div>
-        <aside className="flex flex-[1_1_280px] flex-col gap-4 lg:max-w-[340px]">
+        <aside className="flex min-w-0 flex-col gap-4">
           <div className="num grid grid-cols-2 gap-3">
             <div className="rounded-[8px] border border-line bg-surface p-3">
               <span className="label-mono text-[11px] text-muted">Used</span>

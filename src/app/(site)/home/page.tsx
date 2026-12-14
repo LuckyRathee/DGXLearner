@@ -61,7 +61,7 @@ export default async function HomePage() {
   const firstName = profile.full_name?.split(" ")[0];
 
   return (
-    <main className="mx-auto flex max-w-[1120px] flex-col gap-14 px-5 pt-12 pb-24 sm:px-8">
+    <main className="site-container flex flex-col gap-10 sm:gap-14 pt-8 pb-16 sm:pt-12 sm:pb-24">
       <section className="flex flex-col gap-1.5">
         <h1 className="text-display font-semibold tracking-[-0.01em]">
           {greeting()}{firstName ? `, ${firstName}` : ""}
@@ -76,9 +76,9 @@ export default async function HomePage() {
       {resume ? (
         <section aria-labelledby="continue" className="flex flex-col gap-3">
           <h2 id="continue" className="label-mono font-medium text-muted">Continue where you left off</h2>
-          <Card className="flex flex-wrap items-stretch gap-8 p-4">
-            <Cover index={resume.index} title={resume.courseTitle} size="lg" className="max-w-[420px] flex-[1_1_320px]" />
-            <div className="flex flex-[999_1_360px] flex-col justify-between gap-6 py-2 pr-2">
+          <Card className="grid gap-4 p-3 sm:p-4 md:grid-cols-[minmax(240px,380px)_minmax(0,1fr)] md:gap-8">
+            <Cover index={resume.index} title={resume.courseTitle} size="lg" />
+            <div className="flex min-w-0 flex-col justify-between gap-5 px-1 pb-1 md:py-2 md:pr-2 md:pl-0">
               <div className="flex flex-col gap-1.5">
                 <span className="label-mono num text-muted">
                   Lesson {String(resume.number).padStart(2, "0")} · {formatDuration(resume.lesson.duration_seconds)}
@@ -88,11 +88,11 @@ export default async function HomePage() {
               </div>
               <div className="flex flex-col gap-3">
                 <Progress value={resume.pct} />
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                   <span className="num text-small text-muted">
                     {resume.completed} / {resume.total} lessons · {resume.pct}%
                   </span>
-                  <LinkButton href={`/courses/${resume.slug}/${resume.lesson.id}`}>Resume lesson →</LinkButton>
+                  <LinkButton href={`/courses/${resume.slug}/${resume.lesson.id}`} className="max-sm:w-full">Resume lesson →</LinkButton>
                 </div>
               </div>
             </div>
@@ -106,7 +106,7 @@ export default async function HomePage() {
           {owned.length ? <Link href="/courses" className="text-small text-muted hover:text-ink">All courses →</Link> : null}
         </div>
         {owned.length ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-6">
             {owned.map((c) => (
               <CourseCard key={c.id} course={c} index={indexOf.get(c.id)} progress={progressFor(c.id, c.lessonCount, progress)} />
             ))}
@@ -128,13 +128,16 @@ export default async function HomePage() {
           <ul className="border-t border-line">
             {explore.map((c) => (
               <li key={c.id}>
-                <Link href={`/courses/${c.slug}`} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-line py-4 hover:bg-surface/60">
-                  <span className="flex-[1_1_280px] font-medium">{c.title}</span>
-                  <span className="flex-[2_1_300px] text-small text-muted">{c.summary}</span>
-                  <span className="label-mono num text-muted">
+                <Link
+                  href={`/courses/${c.slug}`}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-line py-4 hover:bg-surface/60 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto_5rem] md:gap-x-6"
+                >
+                  <span className="font-medium">{c.title}</span>
+                  <span className="num text-right font-mono text-[14px] font-medium md:order-last">{formatPrice(c.price)}</span>
+                  <span className="col-span-2 text-small text-muted md:col-span-1">{c.summary}</span>
+                  <span className="label-mono num col-span-2 text-muted md:col-span-1">
                     {c.lessonCount} lessons{c.totalSeconds ? ` · ${formatTotalDuration(c.totalSeconds)}` : ""}
                   </span>
-                  <span className="num w-20 text-right font-mono text-[14px] font-medium">{formatPrice(c.price)}</span>
                 </Link>
               </li>
             ))}

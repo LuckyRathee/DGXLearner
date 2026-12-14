@@ -29,13 +29,13 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Coupons" description="Discount codes learners enter at checkout." actions={<LinkButton href="/admin/coupons/new" size="sm">+ New coupon</LinkButton>} />
-      <nav aria-label="Filter" className="flex gap-6 border-b border-line text-[14px]">
+      <nav aria-label="Filter" className="scrollbar-none flex gap-6 overflow-x-auto border-b border-line text-[14px]">
         {tabs.map((t) => (
           <Link
             key={t}
             href={t === "all" ? "/admin/coupons" : `/admin/coupons?show=${t}`}
             aria-current={show === t ? "page" : undefined}
-            className={cx("-mb-px flex h-10 items-center border-b-2 capitalize", show === t ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink")}
+            className={cx("-mb-px flex h-11 shrink-0 items-center whitespace-nowrap border-b-2 capitalize", show === t ? "border-ink font-medium" : "border-transparent text-muted hover:text-ink")}
           >
             {t}
           </Link>
@@ -51,7 +51,7 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
         <p className="text-muted">No {show} coupons.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
+          <table className="rtable w-full md:min-w-[760px] border-separate border-spacing-0 overflow-clip rounded-[8px] border border-line bg-surface text-small">
             <thead>
               <tr className="label-mono text-[11px] text-muted">
                 <th scope="col" style={{ width: "20%" }} className="border-b border-line bg-paper px-4 py-3 text-left font-medium">Code</th>
@@ -65,21 +65,21 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
             <tbody className="num">
               {shown.map((c) => (
                 <tr key={c.id} className="hover:bg-paper/70">
-                  <th scope="row" className="border-b border-line px-4 py-3 text-left font-normal">
+                  <th scope="row" className="rt-main border-b border-line px-4 py-3 text-left font-normal">
                     <Link href={`/admin/coupons/${c.id}`} className="flex flex-col">
                       <span className="font-mono text-[14px] font-medium hover:text-accent-text">{c.code}</span>
                       {c.note ? <span className="truncate text-[12px] text-muted">{c.note}</span> : null}
                     </Link>
                   </th>
-                  <td className="border-b border-line px-4 py-3">{discountLabel(c)}</td>
-                  <td className="border-b border-line px-4 py-3 text-muted">
+                  <td data-label="Discount" className="border-b border-line px-4 py-3">{discountLabel(c)}</td>
+                  <td data-label="Applies to" className="border-b border-line px-4 py-3 text-muted">
                     {c.applies_to === "all" ? "All courses" : `${courseCount.get(c.id) ?? 0} ${(courseCount.get(c.id) ?? 0) === 1 ? "course" : "courses"}`}
                   </td>
-                  <td className="border-b border-line px-4 py-3 text-right font-mono">
+                  <td data-label="Used" className="border-b border-line px-4 py-3 text-right font-mono">
                     {used.get(c.id) ?? 0}{c.max_redemptions ? ` / ${c.max_redemptions}` : ""}
                   </td>
-                  <td className="border-b border-line px-4 py-3 text-muted">{c.expires_at ? date.format(new Date(c.expires_at)) : "No end date"}</td>
-                  <td className="border-b border-line px-4 py-3"><StatusLabel status={couponState(c)} /></td>
+                  <td data-label="Valid until" className="border-b border-line px-4 py-3 text-muted">{c.expires_at ? date.format(new Date(c.expires_at)) : "No end date"}</td>
+                  <td data-label="Status" className="border-b border-line px-4 py-3"><StatusLabel status={couponState(c)} /></td>
                 </tr>
               ))}
             </tbody>

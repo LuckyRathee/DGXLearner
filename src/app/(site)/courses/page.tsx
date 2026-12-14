@@ -15,13 +15,13 @@ export default async function CatalogPage() {
   const owned = new Set(enrollments.map((e) => e.course_id));
 
   return (
-    <main className="mx-auto flex max-w-[1120px] flex-col gap-10 px-5 pt-12 pb-24 sm:px-8">
+    <main className="site-container flex flex-col gap-10 pt-8 pb-16 sm:pt-12 sm:pb-24">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-display font-semibold tracking-[-0.01em]">Courses</h1>
         <p className="max-w-[60ch] text-muted">Short, practical courses from the DGXAI team. Each one has free preview lessons.</p>
       </div>
       {all.length ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-x-6 gap-y-10">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-x-6 gap-y-10">
           {all.map((c, i) => (
             <CourseCard
               key={c.id}

@@ -20,7 +20,7 @@ const variants: Record<Variant, string> = {
 };
 const sizes: Record<Size, string> = {
   md: "h-11 px-5 text-[15px]",
-  sm: "h-9 px-3.5 text-[14px]",
+  sm: "h-10 px-3.5 text-[14px] sm:h-9",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra?: string) {
@@ -48,7 +48,8 @@ export function LinkButton({
 /* ─── Form fields ──────────────────────────────────────────────────────── */
 
 export const inputClass =
-  "w-full rounded-[6px] border border-line-strong bg-surface px-3 py-2.5 text-[14px] leading-5 text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-accent";
+  // 16px on phones so iOS doesn't zoom the page when a field gets focus.
+  "w-full rounded-[6px] border border-line-strong bg-surface px-3 py-2.5 text-[16px] leading-5 text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-accent sm:text-[14px]";
 
 export function Field({
   label,
@@ -183,9 +184,9 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
-      <div className="flex flex-col gap-0.5">
-        <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.01em]">{title}</h1>
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h1 className="text-[24px] leading-8 font-semibold tracking-[-0.01em] sm:text-[28px] sm:leading-9">{title}</h1>
         {description ? <p className="text-small text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}

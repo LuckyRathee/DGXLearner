@@ -39,9 +39,8 @@ export async function verifyCode(email: string, token: string, next: string | nu
   const { data, error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type: "email" });
   if (error || !data.user) return { error: "That code is wrong or has expired. Check the latest email or request a new code." };
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
-  const fallback = profile?.role === "admin" ? "/admin" : "/home";
-  redirect(safeNext(next, fallback));
+  // Everyone lands on Home. Admins reach the panel only via /admin (which brings them back there after sign-in).
+  redirect(safeNext(next, "/home"));
 }
 
 export async function signOut() {

@@ -42,19 +42,19 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
           <Link href="/admin/courses" className="hover:text-ink">Courses</Link> / {course.title}
         </nav>
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h1 className="text-[28px] leading-9 font-semibold tracking-[-0.01em]">{course.title}</h1>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-[24px] leading-8 font-semibold tracking-[-0.01em] break-words sm:text-[28px] sm:leading-9">{course.title}</h1>
             <StatusLabel status={course.status} />
           </div>
           <LinkButton href={`/courses/${course.slug}`} variant="secondary" size="sm" target="_blank">Preview ↗</LinkButton>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-start gap-8">
-        <section aria-label="Course details" className="min-w-0 flex-[999_1_420px]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
+        <section aria-label="Course details" className="min-w-0">
           <CourseForm action={updateCourse.bind(null, course.id)} course={course} submitLabel="Save changes" />
         </section>
-        <aside className="flex flex-[1_1_280px] flex-col gap-4 lg:max-w-[320px]">
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-8">
           <Card className="flex flex-col gap-4 p-4">
             <PublishSwitch id={course.id} status={course.status} />
             <div className="num flex flex-col gap-1 border-t border-line pt-3 text-small text-muted">

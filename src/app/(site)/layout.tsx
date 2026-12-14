@@ -1,4 +1,4 @@
-import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { SiteFooter, SiteHeader, SiteTabBar } from "@/components/site-header";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -6,6 +6,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteHeader />
       <div className="flex-1">{children}</div>
       <SiteFooter />
+      <SiteTabBar />
     </div>
   );
 }

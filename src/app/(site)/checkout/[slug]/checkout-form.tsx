@@ -98,8 +98,8 @@ export function CheckoutForm({ courseId, price, initialCode }: { courseId: strin
   const free = quote.total === 0;
 
   return (
-    <div className="flex flex-wrap items-start gap-8">
-      <div className="flex min-w-0 flex-[999_1_420px] flex-col gap-3">
+    <div className="grid items-start gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex min-w-0 flex-col gap-3">
         <form onSubmit={apply} className="flex flex-col gap-1.5">
           <label htmlFor="coupon" className="text-small font-medium">Coupon code</label>
           <div className="flex gap-2">
@@ -112,7 +112,7 @@ export function CheckoutForm({ courseId, price, initialCode }: { courseId: strin
               }}
               placeholder="LAUNCH30"
               autoComplete="off"
-              className="max-w-[280px] font-mono uppercase"
+              className="min-w-0 font-mono uppercase sm:max-w-[280px]"
               disabled={!!quote.code}
             />
             {quote.code ? (
@@ -133,7 +133,7 @@ export function CheckoutForm({ courseId, price, initialCode }: { courseId: strin
         </form>
       </div>
 
-      <Card className="flex flex-[1_1_300px] flex-col gap-4 p-5 lg:max-w-[340px]">
+      <Card className="flex flex-col gap-4 p-4 sm:max-w-[420px] sm:p-5 lg:sticky lg:top-24 lg:max-w-none">
         <span className="label-mono text-muted">Order</span>
         <dl className="num flex flex-col gap-2 text-[14px]">
           <div className="flex justify-between"><dt className="text-muted">Price</dt><dd className="font-mono">{formatAmount(quote.listPrice)}</dd></div>

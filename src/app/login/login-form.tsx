@@ -115,7 +115,7 @@ export function LoginForm({ next, linkError = false }: { next: string | null; li
       </div>
       <fieldset className="flex flex-col gap-3" disabled={pending}>
         <legend className="mb-1.5 text-small font-medium">6-digit code</legend>
-        <div className="flex gap-2" onPaste={(e) => { e.preventDefault(); fill(e.clipboardData.getData("text")); }}>
+        <div className="flex gap-1.5 sm:gap-2" onPaste={(e) => { e.preventDefault(); fill(e.clipboardData.getData("text")); }}>
           {digits.map((d, i) => (
             <input
               key={i}
@@ -129,7 +129,7 @@ export function LoginForm({ next, linkError = false }: { next: string | null; li
               onKeyDown={(e) => {
                 if (e.key === "Backspace" && !digits[i] && i > 0) boxes.current[i - 1]?.focus();
               }}
-              className="h-[60px] w-[52px] rounded-[6px] border border-line-strong bg-surface text-center font-mono text-[24px] font-medium focus-visible:border-accent"
+              className="h-14 max-w-[52px] min-w-0 flex-1 rounded-[6px] border border-line-strong bg-surface text-center font-mono text-[24px] font-medium focus-visible:border-accent sm:h-[60px]"
             />
           ))}
         </div>
