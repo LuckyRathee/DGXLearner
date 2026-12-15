@@ -283,19 +283,18 @@
       // },
 
       // Emails that show a 6-digit code instead of a link: verify a new account, reset a password.
-      // Supabase's free plan only allows custom templates once a custom SMTP sender is set up.
-      // Until then the default emails carry links, which /auth/confirm handles.
-      // After adding SMTP (see README), uncomment this block and run `npx supabase config push`.
-      // "template": {
-      //   "confirmation": {
-      //     "subject": "Your DGXLearner verification code",
-      //     "content_path": "./supabase/templates/verify-email.html"
-      //   },
-      //   "recovery": {
-      //     "subject": "Your DGXLearner password reset code",
-      //     "content_path": "./supabase/templates/reset-password.html"
-      //   }
-      // },
+      // Needs the custom SMTP sender set in the dashboard (Authentication > Emails): the free plan refuses
+      // custom templates without one. Apply changes with `npx supabase config push`.
+      "template": {
+        "confirmation": {
+          "subject": "Your DGXLearner verification code",
+          "content_path": "./supabase/templates/verify-email.html"
+        },
+        "recovery": {
+          "subject": "Your DGXLearner password reset code",
+          "content_path": "./supabase/templates/reset-password.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
