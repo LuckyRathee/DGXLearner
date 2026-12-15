@@ -33,6 +33,6 @@ export async function requireAdmin(): Promise<Profile> {
 
 /** Only allow same-site relative paths as redirect targets. */
 export function safeNext(next: string | null | undefined, fallback = "/home"): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return fallback;
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
   return next;
 }

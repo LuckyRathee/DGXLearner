@@ -12,7 +12,8 @@ import { noIndex } from "@/lib/seo";
 import type { Lesson, QuizOption, QuizQuestion, WatchState } from "@/lib/types";
 import { LessonActions, RecordView } from "./lesson-actions";
 import { QuizRunner, type RunnerQuestion } from "./quiz-runner";
-import { TrackedPlayer, WatchProvider, initialWatchStatus } from "./tracked-player";
+import { TrackedPlayer, WatchProvider } from "./tracked-player";
+import { initialWatchStatus } from "./watch-status";
 
 type Props = { params: Promise<{ slug: string; lessonId: string }> };
 

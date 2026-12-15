@@ -4,13 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useRouter } from "next/navigation";
 import type { WatchState } from "@/lib/types";
 import { saveWatch } from "../../actions";
+import { summarize, type WatchStatus as Status } from "./watch-status";
 
-/** Share of a video that must actually be played (not skipped) for it to count as watched. */
-export const WATCH_THRESHOLD = 0.95;
 /** Two samples further apart than this mean the learner skipped, so the gap earns no credit. */
 const MAX_STEP = 3;
 
-type Status = { done: boolean; pct: number; videos: number; videosDone: number };
 const WatchContext = createContext<Status | null>(null);
 const SetWatchContext = createContext<(s: Status) => void>(() => {});
 
@@ -27,10 +25,6 @@ export function useWatchStatus() {
   return useContext(WatchContext);
 }
 
-function covered(ranges: Array<[number, number]>) {
-  return ranges.reduce((s, [a, b]) => s + (b - a), 0);
-}
-
 function addRange(ranges: Array<[number, number]>, a: number, b: number) {
   const all = [...ranges, [a, b] as [number, number]].sort((x, y) => x[0] - y[0]);
   const out: Array<[number, number]> = [];
@@ -40,16 +34,6 @@ function addRange(ranges: Array<[number, number]>, a: number, b: number) {
     else out.push([r[0], r[1]]);
   }
   return out;
-}
-
-function summarize(state: WatchState, ids: string[]): Status {
-  const fractions = ids.map((id) => {
-    const v = state[id];
-    return v && v.duration > 0 ? Math.min(1, covered(v.ranges) / v.duration) : 0;
-  });
-  const videosDone = fractions.filter((f) => f >= WATCH_THRESHOLD).length;
-  const pct = ids.length ? Math.floor((fractions.reduce((s, f) => s + f, 0) / ids.length) * 100) : 0;
-  return { done: ids.length > 0 && videosDone === ids.length, pct, videos: ids.length, videosDone };
 }
 
 /* ─── YouTube IFrame API ─────────────────────────────────────────────────── */
@@ -138,10 +122,19 @@ export function TrackedPlayer({
   useEffect(() => {
     let player: YTPlayer | null = null;
     let timer: number | undefined;
-    let last: { vid: string; t: number } | null = null;
+    let last: { vid: string; t: number; d: number } | null = null;
     let sinceSave = 0;
     let cancelled = false;
     const isList = stored.startsWith("list:");
+
+    /** Credits continuous play from `from` to `to`; anything longer than MAX_STEP was a skip. */
+    const credit = (vid: string, from: number, to: number, d: number) => {
+      if (to <= from || to - from > MAX_STEP) return;
+      const prev = watched.current[vid];
+      watched.current = { ...watched.current, [vid]: { duration: d, ranges: addRange(prev?.ranges ?? [], from, to) } };
+      dirty.current = true;
+      push(summarize(watched.current, ids.current));
+    };
 
     loadYouTubeApi()
       .then((YT) => {
@@ -178,6 +171,8 @@ export function TrackedPlayer({
                 }
               }
               if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+                // Sampling is once a second, so also count the moment between the last sample and stopping.
+                if (last) credit(last.vid, last.t, e.data === YT.PlayerState.ENDED ? last.d : player.getCurrentTime(), last.d);
                 last = null;
                 flush();
               }
@@ -192,19 +187,18 @@ export function TrackedPlayer({
           const t = player.getCurrentTime();
           const d = player.getDuration();
           if (!vid || !d) return;
-          if (last && last.vid === vid && t > last.t && t - last.t <= MAX_STEP) {
-            const prev = watched.current[vid];
-            watched.current = { ...watched.current, [vid]: { duration: d, ranges: addRange(prev?.ranges ?? [], last.t, t) } };
-            dirty.current = true;
-            push(summarize(watched.current, ids.current));
-            sinceSave += 1;
-            const s = summarize(watched.current, ids.current);
-            if (sinceSave >= 15 || (s.done && !done.current)) {
-              sinceSave = 0;
-              flush();
-            }
+          if (last && last.vid === vid) credit(vid, last.t, t, d);
+          else {
+            // A playlist moved on by itself: count the end of the previous video. Then count this one's start.
+            if (last) credit(last.vid, last.t, last.d, last.d);
+            credit(vid, 0, t, d);
           }
-          last = { vid, t };
+          sinceSave += 1;
+          if (sinceSave >= 15 || (summarize(watched.current, ids.current).done && !done.current)) {
+            sinceSave = 0;
+            flush();
+          }
+          last = { vid, t, d };
         }, 1000);
       })
       .catch(() => setFailed(true));
@@ -227,16 +221,4 @@ export function TrackedPlayer({
       </div>
     );
   return <div ref={host} className="size-full" />;
-}
-
-export function initialWatchStatus(stored: string | null, watched: WatchState, done: boolean): Status {
-  if (!stored) return { done, pct: done ? 100 : 0, videos: 0, videosDone: 0 };
-  if (stored.startsWith("list:")) {
-    // The playlist's length is only known once the player loads; until then show what's saved.
-    const ids = Object.keys(watched ?? {});
-    const s = summarize(watched ?? {}, ids);
-    return { ...s, done, pct: done ? 100 : s.pct };
-  }
-  const s = summarize(watched ?? {}, [stored]);
-  return { ...s, done: done || s.done };
 }
