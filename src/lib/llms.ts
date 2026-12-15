@@ -2,14 +2,15 @@ import "server-only";
 import { completionRules, durationLabel, passMarkLabel, structureLabel, courseFacts } from "@/lib/course-facts";
 import type { PublicCourse } from "@/lib/public-courses";
 import { absoluteUrl } from "@/lib/seo";
+import type { Post } from "@/lib/types";
 
 export const TEXT_HEADERS = { "Content-Type": "text/plain; charset=utf-8" };
 
 const SUMMARY =
-  "DGXLearner is the online course platform of DGXAI. It offers practical AI and engineering courses for learners in India: video lessons in a fixed order, progress tracking, practice quizzes and graded tests where a course includes them, a one-time price in Indian rupees paid through Razorpay, and lifetime access.";
+  "DGXLearner is the online course platform of DGXAI. It offers practical courses for the tech industry, starting with AI engineering, for learners in India: video lessons in a fixed order, progress tracking, practice quizzes and graded tests where a course includes them, a one-time price in Indian rupees paid through Razorpay, and lifetime access.";
 
 /** llms.txt in the llmstxt.org format: H1, blockquote summary, then sections of links. */
-export function llmsTxt(courses: PublicCourse[]): string {
+export function llmsTxt(courses: PublicCourse[], posts: Post[]): string {
   const lines = [
     "# DGXLearner",
     "",
@@ -26,8 +27,12 @@ export function llmsTxt(courses: PublicCourse[]): string {
         })
       : [`- [All courses](${absoluteUrl("/courses")}): the current course catalogue.`]),
     "",
+    ...(posts.length
+      ? ["## Blog", "", ...posts.map((p) => `- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)}): ${p.excerpt}`), ""]
+      : []),
     "## Key pages",
     "",
+    `- [Home](${absoluteUrl("/")}): what DGXLearner offers, with its courses compared side by side`,
     `- [All courses](${absoluteUrl("/courses")}): every published DGXLearner course with its price`,
     `- [About DGXAI and DGXLearner](${absoluteUrl("/about")}): who runs the platform and how courses are taught`,
     `- [Frequently asked questions](${absoluteUrl("/faq")}): accounts, payments, coupons, refunds, access, progress, quizzes and graded tests`,
@@ -68,6 +73,7 @@ export function llmsFullTxt(courses: PublicCourse[]): string {
       `Price: ${course.price === 0 ? "Free" : `${f.price} (one-time payment, Indian rupees, through Razorpay; coupons accepted at checkout)`}`,
       "Access: lifetime, no expiry date",
       `Structure: ${structureLabel(f)}`,
+      ...(course.subject ? [`Subject: ${course.subject}`] : []),
       ...(duration ? [`Length: ${duration}`] : []),
       ...(f.extras?.pace ? [`Suggested pace: ${f.extras.pace}`] : []),
       ...(f.extras?.level ? [`Level: ${f.extras.level}`] : []),

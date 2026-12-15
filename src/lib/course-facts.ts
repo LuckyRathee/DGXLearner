@@ -1,4 +1,4 @@
-import type { Curriculum } from "@/lib/curriculum";
+import { videoSeconds, type Curriculum } from "@/lib/curriculum";
 import { extrasFor, type CourseExtras } from "@/lib/course-extras";
 import { formatPrice } from "@/lib/money";
 import { formatTotalDuration } from "@/lib/youtube";
@@ -43,7 +43,6 @@ export function courseFacts(course: Course, curriculum: Curriculum): CourseFacts
   const count = (k: Lesson["kind"]) => lessons.filter((l) => l.kind === k).length;
   const videos = lessons.filter((l) => l.kind === "video");
   const graded = lessons.filter((l) => l.kind !== "video");
-  const allTimed = videos.length > 0 && videos.every((l) => l.duration_seconds != null && l.duration_seconds > 0);
 
   const useModules = curriculum.modules.length > 1;
   const learn = useModules
@@ -58,7 +57,7 @@ export function courseFacts(course: Course, curriculum: Curriculum): CourseFacts
     quizzes: count("quiz"),
     tests: count("test"),
     passMarks: [...new Set(graded.map((l) => l.pass_percent))].sort((a, b) => a - b),
-    totalSeconds: allTimed ? videos.reduce((s, l) => s + (l.duration_seconds ?? 0), 0) : null,
+    totalSeconds: videoSeconds(lessons),
     previews: videos.filter((l) => l.is_preview).length,
     learn,
     teaches: learn.map((l) => l.title),

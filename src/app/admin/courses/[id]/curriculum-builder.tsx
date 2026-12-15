@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition } from "react";
 import {
   DndContext,
   KeyboardSensor,
@@ -16,6 +16,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, Check, ClipboardCheck, GripVertical, ListChecks, PlayCircle, Trash2 } from "lucide-react";
 import { Button, Field, FormMessage, Input, Textarea, cx } from "@/components/ui";
 import { formatDuration, formatTotalDuration, isPlaylist, parseYouTubeId, youTubeThumbnail, youTubeWatchUrl } from "@/lib/youtube";
+import { readYouTubeSeconds } from "@/lib/youtube-player";
 import type { ActionState, LessonKind } from "@/lib/types";
 import {
   addAssessment,
@@ -72,11 +73,33 @@ function LessonFields({ lesson, fe }: { lesson?: AdminItem; fe: Record<string, s
   const id = parseYouTubeId(url);
   const thumb = id ? youTubeThumbnail(id) : null;
   const prefix = lesson?.id ?? "new";
+  const [duration, setDuration] = useState(lesson?.duration_seconds != null ? formatDuration(lesson.duration_seconds) : "");
+  const [reading, setReading] = useState(false);
+  const latest = useRef(id);
+
+  // A new link gets its length from YouTube. Only the newest link's answer counts.
+  function changeUrl(value: string) {
+    setUrl(value);
+    const next = parseYouTubeId(value);
+    if (next === latest.current) return;
+    latest.current = next;
+    setDuration("");
+    setReading(!!next);
+    if (!next) return;
+    readYouTubeSeconds(next)
+      .catch(() => null)
+      .then((s) => {
+        if (latest.current !== next) return;
+        setReading(false);
+        if (s) setDuration((typed) => typed || formatDuration(s));
+      });
+  }
+
   return (
     <div className="flex flex-wrap gap-5">
       <div className="flex min-w-0 flex-[999_1_300px] flex-col gap-4">
         <Field label="YouTube link" hint="a video or a playlist" htmlFor={`${prefix}-url`} error={fe.url}>
-          <Input id={`${prefix}-url`} name="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://youtu.be/…" className="font-mono text-[13px]" required />
+          <Input id={`${prefix}-url`} name="url" value={url} onChange={(e) => changeUrl(e.target.value)} placeholder="https://youtu.be/…" className="font-mono text-[13px]" required />
         </Field>
         {url && !fe.url ? (
           id ? (
@@ -89,8 +112,8 @@ function LessonFields({ lesson, fe }: { lesson?: AdminItem; fe: Record<string, s
           <Input id={`${prefix}-title`} name="title" defaultValue={lesson?.title} maxLength={140} required />
         </Field>
         <div className="flex flex-wrap gap-4">
-          <Field label="Duration" htmlFor={`${prefix}-duration`} hint="mm:ss" error={fe.duration}>
-            <Input id={`${prefix}-duration`} name="duration" defaultValue={lesson?.duration_seconds != null ? formatDuration(lesson.duration_seconds) : ""} placeholder="12:30" className="w-28 font-mono" />
+          <Field label="Duration" htmlFor={`${prefix}-duration`} hint={reading ? "reading from YouTube…" : "filled in from YouTube"} error={fe.duration}>
+            <Input id={`${prefix}-duration`} name="duration" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="12:30" className="w-28 font-mono" />
           </Field>
           <label className="flex min-h-10 items-center gap-2 text-small sm:mt-7">
             <input type="checkbox" name="is_preview" defaultChecked={lesson?.is_preview} className="size-4 accent-[#d9480f]" />

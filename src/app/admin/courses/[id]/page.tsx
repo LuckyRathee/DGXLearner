@@ -10,6 +10,7 @@ import { CourseForm } from "../course-form";
 import { updateCourse } from "../actions";
 import { CurriculumBuilder, type AdminItem, type AdminModule } from "./curriculum-builder";
 import { DangerZone, PublishSwitch } from "./course-controls";
+import { VideoLengths } from "./video-lengths";
 
 export const metadata: Metadata = { title: "Edit course" };
 
@@ -109,6 +110,12 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
           Each module can have an intro video, then sub-modules: videos, practice quizzes and graded tests. Drag sub-modules to reorder them inside a module.
           Learners complete the course by watching every video and passing every quiz and test.
         </p>
+        <VideoLengths
+          courseId={course.id}
+          videos={curriculum.ordered
+            .filter((l) => l.kind === "video")
+            .map((l) => ({ id: l.id, title: l.title, stored: byId.get(l.id)?.lesson_media?.video_id ?? null, seconds: l.duration_seconds }))}
+        />
         <CurriculumBuilder courseId={course.id} modules={modules} />
       </section>
 

@@ -6,17 +6,9 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { rupeesToPaise } from "@/lib/money";
+import { slugify } from "@/lib/slug";
 import { parseDuration, parseYouTubeId } from "@/lib/youtube";
 import type { ActionState, CourseStatus } from "@/lib/types";
-
-function slugify(s: string) {
-  return s
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
 
 const courseSchema = z.object({
   title: z.string().trim().min(1, "Give the course a title.").max(140),
@@ -24,6 +16,7 @@ const courseSchema = z.object({
   summary: z.string().trim().max(160, "Keep the summary under 160 characters.").default(""),
   description: z.string().trim().max(5000).default(""),
   thumbnail_url: z.string().trim().url("Enter a full image URL, starting with https://").or(z.literal("")).optional(),
+  subject: z.string().trim().max(40, "Keep the subject under 40 characters.").default(""),
   price: z.string().default("0"),
 });
 
@@ -34,6 +27,7 @@ function readCourse(form: FormData) {
     summary: form.get("summary") ?? "",
     description: form.get("description") ?? "",
     thumbnail_url: form.get("thumbnail_url") ?? "",
+    subject: form.get("subject") ?? "",
     price: form.get("price") ?? "0",
   });
   if (!parsed.success) {
@@ -52,6 +46,7 @@ function readCourse(form: FormData) {
       summary: parsed.data.summary,
       description: parsed.data.description,
       thumbnail_url: parsed.data.thumbnail_url || null,
+      subject: parsed.data.subject,
       price,
     },
   } as const;
@@ -128,6 +123,7 @@ function fieldErrorsOf(issues: z.core.$ZodIssue[]) {
 function revalidateCourse(courseId: string) {
   revalidatePath(`/admin/courses/${courseId}`, "layout");
   revalidatePath("/courses", "layout");
+  revalidatePath("/llms-full.txt");
 }
 
 export async function addModule(courseId: string, _prev: ActionState, form: FormData): Promise<ActionState> {
@@ -238,6 +234,23 @@ export async function updateLesson(lessonId: string, courseId: string, _prev: Ac
   await supabase.from("lesson_media").upsert({ lesson_id: lessonId, provider: "youtube", video_id: r.videoId });
   revalidateCourse(courseId);
   return { ok: true, message: "Video saved" };
+}
+
+const lengthsSchema = z.array(z.object({ id: z.uuid(), seconds: z.number().int().min(1).max(3_600_000) })).min(1).max(500);
+
+/** Saves video lengths the admin's browser read from YouTube. */
+export async function saveVideoLengths(courseId: string, lengths: Array<{ id: string; seconds: number }>): Promise<{ error?: string }> {
+  await requireAdmin();
+  const parsed = lengthsSchema.safeParse(lengths);
+  if (!parsed.success) return { error: "Those lengths don't look right. Try again." };
+  const supabase = await createClient();
+  const results = await Promise.all(
+    parsed.data.map(({ id, seconds }) =>
+      supabase.from("lessons").update({ duration_seconds: seconds }).eq("id", id).eq("course_id", courseId).eq("kind", "video"),
+    ),
+  );
+  revalidateCourse(courseId);
+  return results.some((r) => r.error) ? { error: "Couldn't save every length. Try again." } : {};
 }
 
 /** Deletes any item: a video, an intro video, a quiz or a test. */

@@ -25,7 +25,7 @@ export default function Image() {
         <OgWordmark color={ogColors.ink} labelColor={ogColors.muted} scale={1.4} />
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           <div style={{ display: "flex", fontSize: 72, lineHeight: 1.1, letterSpacing: -1.5, maxWidth: 940 }}>
-            Practical AI and engineering courses
+            Practical courses for the tech industry
           </div>
           <div style={{ width: 72, height: 6, background: ogColors.accent }} />
         </div>

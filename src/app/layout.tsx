@@ -16,9 +16,9 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
-const defaultTitle = "DGXLearner: Practical AI and Engineering Courses by DGXAI";
+const defaultTitle = "DGXLearner: Practical Tech Courses by DGXAI";
 const defaultDescription =
-  "Practical AI and engineering courses from DGXAI for learners in India. Project-first video lessons, progress tracking and prices in Indian rupees.";
+  "Practical tech courses from DGXAI for learners in India. Project-first video lessons, progress tracking and prices in Indian rupees.";
 
 // Icons come from the file conventions: src/app/icon.svg and src/app/apple-icon.tsx.
 // Pages set their own canonical and og:url (see pageMetadata in src/lib/seo.ts), so none is set here.
@@ -29,6 +29,8 @@ export const metadata: Metadata = {
   title: { default: defaultTitle, template: "%s · DGXLearner" },
   description: defaultDescription,
   keywords: [
+    "tech courses India",
+    "online tech courses",
     "AI courses India",
     "AI engineering course",
     "AI engineer roadmap",

@@ -26,6 +26,12 @@ export function CourseForm({ action, course, submitLabel }: { action: Action; co
       <Field label="Price (₹)" htmlFor="price" hint="0 makes it free" error={fe.price}>
         <Input id="price" name="price" inputMode="decimal" required defaultValue={course ? paiseToRupeesInput(course.price) : ""} placeholder="1499" className="max-w-[200px] font-mono" />
       </Field>
+      <Field label="Subject" htmlFor="subject" hint="the area of tech · learners can browse by it" error={fe.subject}>
+        <Input id="subject" name="subject" maxLength={40} list="subjects" defaultValue={course?.subject} placeholder="AI engineering" className="max-w-[320px]" />
+        <datalist id="subjects">
+          {["AI engineering", "Web development", "Mobile development", "Cloud and DevOps", "Data", "Cybersecurity", "Design", "Product"].map((s) => <option key={s} value={s} />)}
+        </datalist>
+      </Field>
       <Field label="Summary" htmlFor="summary" hint={`shown on cards · ${summary.length}/160`} error={fe.summary}>
         <Input id="summary" name="summary" maxLength={160} value={summary} onChange={(e) => setSummary(e.target.value)} />
       </Field>

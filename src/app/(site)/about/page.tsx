@@ -7,7 +7,7 @@ import { getPublishedCourses } from "@/lib/public-courses";
 import { ORG_ID, WEBSITE_ID, absoluteUrl, organizationJsonLd, pageMetadata } from "@/lib/seo";
 
 const description =
-  "DGXAI runs DGXLearner, an online platform for practical AI and engineering courses for learners in India. Who we are, what we offer and how our courses teach.";
+  "DGXAI runs DGXLearner, an online platform for practical tech courses for learners in India. Who we are, what we offer and how our courses teach.";
 
 export const metadata: Metadata = pageMetadata({ title: "About DGXAI and DGXLearner", description, path: "/about" });
 
@@ -38,7 +38,7 @@ export default async function AboutPage() {
             },
             {
               ...organizationJsonLd(),
-              description: "DGXAI runs DGXLearner, an online platform for practical AI and engineering courses.",
+              description: "DGXAI runs DGXLearner, an online platform for practical tech courses.",
             },
           ],
         }}
@@ -47,8 +47,8 @@ export default async function AboutPage() {
       <div className="flex max-w-[72ch] flex-col gap-3">
         <h1 className="text-display font-semibold tracking-[-0.01em]">About DGXAI and DGXLearner</h1>
         <p className="text-[16px] leading-7 text-ink-2 sm:text-[17px]">
-          DGXLearner is the online course platform of DGXAI. It offers practical courses in AI and engineering for
-          learners in India: video lessons in a clear order, progress that is saved as you go, practice quizzes and
+          DGXLearner is the online course platform of DGXAI. It offers practical courses for the tech
+          industry, starting with AI engineering, for learners in India: video lessons in a clear order, progress that is saved as you go, practice quizzes and
           graded tests where a course has them, and prices in Indian rupees with lifetime access.
         </p>
       </div>
@@ -59,8 +59,8 @@ export default async function AboutPage() {
             credentials, where you are based, and when DGXAI started. Keep it factual; mirror any
             public profiles in organizationJsonLd().sameAs (src/lib/seo.ts). */}
         <p className={body}>
-          DGXAI is the team that runs DGXLearner and publishes its courses. Our courses are about practical AI and
-          engineering skills, taught through projects you build yourself.
+          DGXAI is the team that runs DGXLearner and publishes its courses. Our courses teach practical
+          tech skills through projects you build yourself.
         </p>
       </section>
 

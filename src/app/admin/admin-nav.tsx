@@ -3,12 +3,13 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, MonitorPlay, ReceiptIndianRupee, TicketPercent, Users } from "lucide-react";
+import { LayoutGrid, MonitorPlay, Newspaper, ReceiptIndianRupee, TicketPercent, Users } from "lucide-react";
 import { cx } from "@/components/ui";
 
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutGrid, exact: true },
   { href: "/admin/courses", label: "Courses", icon: MonitorPlay },
+  { href: "/admin/blog", label: "Blog", icon: Newspaper },
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
   { href: "/admin/sales", label: "Sales", icon: ReceiptIndianRupee },
   { href: "/admin/learners", label: "Learners", icon: Users },

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { WatchState } from "@/lib/types";
+import { loadYouTubeApi, type YTPlayer } from "@/lib/youtube-player";
 import { saveWatch } from "../../actions";
 import { summarize, type WatchStatus as Status } from "./watch-status";
 
@@ -34,41 +35,6 @@ function addRange(ranges: Array<[number, number]>, a: number, b: number) {
     else out.push([r[0], r[1]]);
   }
   return out;
-}
-
-/* ─── YouTube IFrame API ─────────────────────────────────────────────────── */
-
-interface YTPlayer {
-  getCurrentTime(): number;
-  getDuration(): number;
-  getPlayerState(): number;
-  getVideoData(): { video_id: string };
-  getPlaylist(): string[] | null;
-  destroy(): void;
-}
-type YTNamespace = { Player: new (el: HTMLElement, opts: Record<string, unknown>) => YTPlayer; PlayerState: { PLAYING: number; ENDED: number; PAUSED: number } };
-declare global {
-  interface Window {
-    YT?: YTNamespace;
-    onYouTubeIframeAPIReady?: () => void;
-  }
-}
-
-let apiPromise: Promise<YTNamespace> | null = null;
-function loadYouTubeApi(): Promise<YTNamespace> {
-  if (window.YT?.Player) return Promise.resolve(window.YT);
-  apiPromise ??= new Promise((resolve) => {
-    const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      prev?.();
-      resolve(window.YT!);
-    };
-    const s = document.createElement("script");
-    s.src = "https://www.youtube.com/iframe_api";
-    s.async = true;
-    document.head.appendChild(s);
-  });
-  return apiPromise;
 }
 
 /**

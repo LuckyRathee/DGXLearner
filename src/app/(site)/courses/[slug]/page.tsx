@@ -6,7 +6,6 @@ import { getCourseBySlug, getMyProgress, hasAccess, progressFor } from "@/lib/da
 import { Button, Card, Cover, LinkButton, Progress } from "@/components/ui";
 import { CurriculumList, countLabel } from "@/components/curriculum-list";
 import { formatPrice } from "@/lib/money";
-import { formatTotalDuration } from "@/lib/youtube";
 import { env } from "@/lib/env";
 import { courseFacts, completionRules, durationLabel, passMarkLabel, plural } from "@/lib/course-facts";
 import { courseDescription, courseFaq, courseJsonLd } from "@/lib/course-seo";
@@ -50,7 +49,6 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const done = new Set(progressRows.filter((p) => p.completed_at).map((p) => p.lesson_id));
   const viewed = new Set(progressRows.map((p) => p.lesson_id));
   const progress = progressFor(course.id, lessons.length, progressRows);
-  const totalSeconds = lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0);
   const nextLesson = lessons.find((l) => !done.has(l.id)) ?? lessons[0];
   const previews = lessons.filter((l) => l.kind === "video" && l.is_preview);
 
@@ -98,7 +96,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         <div className="flex min-w-0 flex-col gap-3">
           <span className="label-mono num text-muted">
             {curriculum.modules.length} {curriculum.modules.length === 1 ? "module" : "modules"} · {lessons.length} {lessons.length === 1 ? "item" : "items"}
-            {totalSeconds ? ` · ${formatTotalDuration(totalSeconds)}` : ""}
+            {duration ? ` · ${duration}` : ""}
             {course.status === "archived" ? " · Archived" : ""}
           </span>
           <h1 className="text-display font-semibold tracking-[-0.01em] break-words">{course.title}</h1>
@@ -259,7 +257,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
                   <LinkButton href={profile ? `/checkout/${slug}` : `/login?next=/checkout/${slug}`}>Buy course</LinkButton>
                 )}
                 <ul className="flex flex-col gap-1.5 text-small text-muted">
-                  <li>{countLabel(lessons)}{totalSeconds ? `, ${formatTotalDuration(totalSeconds)} in total` : ""}</li>
+                  {duration ? <li className="num font-medium text-ink">{duration}</li> : null}
+                  <li>{countLabel(lessons)}</li>
                   {previews.length ? <li>{previews.length} free preview {previews.length === 1 ? "video" : "videos"}</li> : null}
                   {lessons.some((l) => l.kind !== "video") ? <li>Quizzes and graded tests to check what you learned</li> : <li>Track your progress lesson by lesson</li>}
                   {course.price > 0 ? <li>Have a coupon? Apply it at checkout.</li> : null}

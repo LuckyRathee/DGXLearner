@@ -1,25 +1,33 @@
 import type { MetadataRoute } from "next";
+import { getPublishedPosts } from "@/lib/posts";
 import { getPublishedCourses } from "@/lib/public-courses";
 import { absoluteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-// "/" is left out on purpose: it redirects (to /courses, or /home when signed in), and sitemaps
-// should list only pages that answer 200.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const courses = await getPublishedCourses();
+  const [courses, posts] = await Promise.all([getPublishedCourses(), getPublishedPosts()]);
   const page = (path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]) => ({
     url: absoluteUrl(path),
     changeFrequency,
     priority,
   });
   return [
-    page("/courses", 1, "weekly"),
+    page("/", 1, "weekly"),
+    page("/courses", 0.9, "weekly"),
     ...courses.map(({ course }) => ({
       url: absoluteUrl(`/courses/${course.slug}`),
       lastModified: new Date(course.updated_at),
       changeFrequency: "weekly" as const,
       priority: 0.9,
+    })),
+    // An empty blog is noindex, so it is listed once it has a post.
+    ...(posts.length ? [page("/blog", 0.8, "weekly")] : []),
+    ...posts.map((p) => ({
+      url: absoluteUrl(`/blog/${p.slug}`),
+      lastModified: new Date(p.updated_at),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
     page("/about", 0.6, "monthly"),
     page("/faq", 0.7, "monthly"),

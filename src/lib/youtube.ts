@@ -72,8 +72,9 @@ export function formatDuration(seconds: number | null | undefined): string {
 
 export function formatTotalDuration(seconds: number): string {
   if (seconds <= 0) return "";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.round((seconds % 3600) / 60);
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
@@ -81,6 +82,6 @@ export function formatTotalDuration(seconds: number): string {
 export function parseDuration(input: string): number | null {
   const v = input.trim();
   if (!v) return null;
-  if (!/^\d{1,2}(:\d{1,2}){0,2}$/.test(v)) return null;
+  if (!/^\d{1,3}(:\d{1,2}){0,2}$/.test(v)) return null;
   return v.split(":").reduce((acc, part) => acc * 60 + Number(part), 0);
 }

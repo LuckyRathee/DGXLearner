@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { getCourseBySlug, hasAccess } from "@/lib/data";
 import { countLabel } from "@/components/curriculum-list";
 import { Card, Cover } from "@/components/ui";
+import { videoSeconds } from "@/lib/curriculum";
 import { formatTotalDuration } from "@/lib/youtube";
 import { CheckoutForm } from "./checkout-form";
 import { noIndex } from "@/lib/seo";
@@ -21,7 +22,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   if (!data || data.course.status !== "published") notFound();
   const { course, lessons } = data;
   if (await hasAccess(profile.id, course.id, profile.role === "admin")) redirect(`/courses/${slug}`);
-  const total = lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0);
+  const total = videoSeconds(lessons);
 
   return (
     <main className="site-container flex flex-col gap-8 pt-5 pb-16 sm:pt-8 sm:pb-24">
@@ -37,7 +38,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-heading font-medium">{course.title}</span>
           <span className="label-mono num text-muted">
-            {countLabel(lessons)}{total ? ` · ${formatTotalDuration(total)}` : ""}
+            {countLabel(lessons)}{total ? ` · ${formatTotalDuration(total)} of video` : ""}
           </span>
           <span className="text-small text-muted">Lifetime access</span>
         </div>

@@ -23,6 +23,7 @@ export function CourseCard({
         <Cover index={index} title={course.title} />
       )}
       <div className="flex flex-col gap-2">
+        {course.subject ? <span className="text-small text-muted">{course.subject}</span> : null}
         <span className="text-heading font-medium group-hover:text-accent-text">{course.title}</span>
         {progress ? (
           <>
@@ -34,7 +35,7 @@ export function CourseCard({
         ) : (
           <div className="flex items-baseline justify-between gap-3">
             <span className="label-mono num text-muted">
-              {course.lessonCount} lessons{course.totalSeconds ? ` · ${formatTotalDuration(course.totalSeconds)}` : ""}
+              {course.lessonCount} lessons{course.totalSeconds ? ` · ${formatTotalDuration(course.totalSeconds)} of video` : ""}
             </span>
             <span className="num font-mono text-[14px] font-medium">{formatPrice(course.price)}</span>
           </div>

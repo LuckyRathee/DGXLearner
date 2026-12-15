@@ -22,7 +22,7 @@ export function absoluteUrl(path = "/"): string {
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
-export const SHARE_IMAGE_ALT = "DGXLearner by DGXAI: practical AI and engineering courses";
+export const SHARE_IMAGE_ALT = "DGXLearner by DGXAI: practical courses for the tech industry";
 
 export const noIndex: Metadata["robots"] = { index: false, follow: false };
 

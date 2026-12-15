@@ -72,7 +72,7 @@ export function LessonActions({
   } else if (kind === "video") {
     const playlist = (watch?.videos ?? 1) > 1;
     main = (
-      <span className={cx(chip, "num border border-line bg-surface text-ink-2")} aria-live="polite">
+      <span className={cx(chip, "num whitespace-nowrap border border-line bg-surface text-ink-2")} aria-live="polite">
         {playlist ? `${watch?.videosDone ?? 0} / ${watch?.videos} videos watched` : `Watched ${watch?.pct ?? 0}%`}
       </span>
     );

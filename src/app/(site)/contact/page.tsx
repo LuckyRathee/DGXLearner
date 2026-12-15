@@ -22,7 +22,7 @@ export default function ContactPage() {
       <p>[LEGAL ENTITY NAME]<br />[REGISTERED ADDRESS]<br />[PHONE]</p>
       <h2>About us</h2>
       <p>
-        DGXAI runs DGXLearner, an online platform for practical AI and engineering courses. Read more{" "}
+        DGXAI runs DGXLearner, an online platform for practical tech courses. Read more{" "}
         <Link href="/about" className="underline">about DGXAI and DGXLearner</Link> or the{" "}
         <Link href="/faq" className="underline">frequently asked questions</Link>.
       </p>

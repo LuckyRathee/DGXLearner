@@ -10,15 +10,16 @@ export async function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
-        {/* Under 360px the "Learner" label is dropped and gaps tighten so the row fits a 320px phone. */}
-        <div className="site-container flex h-14 items-center gap-3 min-[360px]:gap-6 sm:h-16 sm:gap-10">
-          <Link href={profile ? "/home" : "/courses"} aria-label="DGXLearner home" className="shrink-0 max-[359px]:[&_.label-mono]:hidden">
+        {/* Phones under 430px drop the "Learner" label, and under 360px the gaps tighten, so the row fits down to 320px. */}
+        <div className="site-container flex h-14 items-center gap-2 min-[360px]:gap-6 sm:h-16 sm:gap-10">
+          <Link href={profile ? "/home" : "/"} aria-label="DGXLearner home" className="shrink-0 max-[429px]:[&_.label-mono]:hidden">
             <Wordmark />
           </Link>
           {/* Signed-in phones use the bottom tab bar instead of these links. */}
-          <nav className={cx("h-full flex-1 gap-6 sm:flex sm:gap-7", profile ? "hidden" : "flex")} aria-label="Main">
+          <nav className={cx("h-full flex-1 gap-3 min-[360px]:gap-6 sm:flex sm:gap-7", profile ? "hidden" : "flex")} aria-label="Main">
             {profile ? <NavLink href="/home">Home</NavLink> : null}
             <NavLink href="/courses">Courses</NavLink>
+            <NavLink href="/blog">Blog</NavLink>
           </nav>
           {profile ? (
             <div className="ml-auto sm:ml-0">
@@ -41,19 +42,30 @@ export async function SiteTabBar() {
   return profile ? <TabBar /> : null;
 }
 
+const footerGroups = [
+  { title: "Learn", links: [["Courses", "/courses"], ["Blog", "/blog"], ["AI glossary", "/learn/glossary"]] },
+  { title: "DGXAI", links: [["About", "/about"], ["FAQ", "/faq"], ["Contact", "/contact"]] },
+  { title: "Policies", links: [["Terms", "/terms"], ["Privacy", "/privacy"], ["Refunds", "/refunds"]] },
+];
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-line">
-      <div className="site-container flex flex-wrap items-center justify-between gap-3 py-8 text-small text-muted">
-        <span>© {new Date().getFullYear()} DGXAI</span>
-        <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
-          <Link href="/about" className="py-1 hover:text-ink">About</Link>
-          <Link href="/faq" className="py-1 hover:text-ink">FAQ</Link>
-          <Link href="/learn/glossary" className="py-1 hover:text-ink">Glossary</Link>
-          <Link href="/terms" className="py-1 hover:text-ink">Terms</Link>
-          <Link href="/privacy" className="py-1 hover:text-ink">Privacy</Link>
-          <Link href="/refunds" className="py-1 hover:text-ink">Refunds</Link>
-          <Link href="/contact" className="py-1 hover:text-ink">Contact</Link>
+      <div className="site-container flex flex-wrap justify-between gap-x-16 gap-y-8 py-10 text-small text-muted">
+        <div className="flex max-w-[36ch] flex-col gap-2 max-sm:w-full">
+          <span className="text-ink"><Wordmark /></span>
+          <p>Practical tech courses for learners in India.</p>
+          <p>© {new Date().getFullYear()} DGXAI</p>
+        </div>
+        <nav className="grid grid-cols-3 gap-x-8 max-sm:w-full sm:gap-x-16" aria-label="Footer">
+          {footerGroups.map((g) => (
+            <div key={g.title} className="flex min-w-0 flex-col gap-1">
+              <p className="pb-1 font-medium text-ink">{g.title}</p>
+              {g.links.map(([label, href]) => (
+                <Link key={href} href={href} className="py-1 hover:text-ink">{label}</Link>
+              ))}
+            </div>
+          ))}
         </nav>
       </div>
     </footer>

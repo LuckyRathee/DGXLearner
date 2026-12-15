@@ -90,11 +90,10 @@ export function courseJsonLd(course: Course, f: CourseFacts, opts: { published: 
     publisher: { "@id": ORG_ID },
     ...(course.thumbnail_url ? { image: course.thumbnail_url } : {}),
     teaches: f.teaches,
+    ...(course.subject ? { about: course.subject } : {}),
     ...(f.extras?.prerequisites?.length ? { coursePrerequisites: f.extras.prerequisites } : {}),
     ...(f.extras?.level ? { educationalLevel: f.extras.level } : {}),
     ...(f.extras?.audience?.length ? { audience: { "@type": "Audience", audienceType: f.extras.audience.join(" ") } } : {}),
-    // timeRequired / courseWorkload are left out: lesson durations aren't stored for this course yet.
-    // TODO(owner): once every video has a duration, CourseFacts.totalSeconds fills timeRequired below.
     ...(f.totalSeconds ? { timeRequired: `PT${Math.round(f.totalSeconds / 60)}M` } : {}),
     syllabusSections: f.learn.map((l) => ({
       "@type": "Syllabus",
@@ -116,6 +115,13 @@ export function courseJsonLd(course: Course, f: CourseFacts, opts: { published: 
           ],
         }
       : {}),
-    hasCourseInstance: [{ "@type": "CourseInstance", courseMode: "online", inLanguage: "en" }],
+    hasCourseInstance: [
+      {
+        "@type": "CourseInstance",
+        courseMode: "online",
+        inLanguage: "en",
+        ...(f.totalSeconds ? { courseWorkload: `PT${Math.round(f.totalSeconds / 60)}M` } : {}),
+      },
+    ],
   };
 }

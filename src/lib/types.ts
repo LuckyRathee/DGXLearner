@@ -28,6 +28,8 @@ export interface Course {
   summary: string;
   description: string;
   thumbnail_url: string | null;
+  /** Area of tech, such as "AI engineering". Empty when not set. */
+  subject: string;
   price: number;
   currency: string;
   status: CourseStatus;
@@ -169,6 +171,34 @@ export interface LessonProgress {
   completed_at: string | null;
   last_viewed_at: string;
   watched: WatchState;
+}
+
+export type PostStatus = "draft" | "published";
+
+export interface PostFaq {
+  q: string;
+  a: string;
+}
+
+export interface Post {
+  id: string;
+  slug: string;
+  title: string;
+  /** Shown on cards and used as the meta description. */
+  excerpt: string;
+  /** Markdown. Rendered by components/post-body.tsx, which ignores raw HTML. */
+  body: string;
+  topic: string;
+  author_name: string;
+  cover_url: string | null;
+  cover_alt: string;
+  takeaways: string[];
+  faqs: PostFaq[];
+  course_id: string | null;
+  status: PostStatus;
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 /** Result shape for Server Actions used with useActionState. */

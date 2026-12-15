@@ -1,10 +1,11 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { buildCurriculum, type Curriculum } from "@/lib/curriculum";
+import { buildCurriculum, videoSeconds, type Curriculum } from "@/lib/curriculum";
 import type { Course, Enrollment, Lesson, LessonProgress, Module } from "@/lib/types";
 
 export interface CourseSummary extends Course {
   lessonCount: number;
+  /** Total video time; 0 until every video has a length. */
   totalSeconds: number;
 }
 
@@ -17,13 +18,13 @@ export interface CourseProgress {
 /** Courses visible to the current viewer (RLS decides), with lesson counts. */
 export async function listCourses(opts: { status?: "published" } = {}): Promise<CourseSummary[]> {
   const supabase = await createClient();
-  let q = supabase.from("courses").select("*, lessons(duration_seconds)").order("position").order("created_at");
+  let q = supabase.from("courses").select("*, lessons(kind, duration_seconds)").order("position").order("created_at");
   if (opts.status) q = q.eq("status", opts.status);
   const { data } = await q;
-  return ((data ?? []) as Array<Course & { lessons: { duration_seconds: number | null }[] }>).map(({ lessons, ...c }) => ({
+  return ((data ?? []) as Array<Course & { lessons: Pick<Lesson, "kind" | "duration_seconds">[] }>).map(({ lessons, ...c }) => ({
     ...c,
     lessonCount: lessons.length,
-    totalSeconds: lessons.reduce((s, l) => s + (l.duration_seconds ?? 0), 0),
+    totalSeconds: videoSeconds(lessons) ?? 0,
   }));
 }
 
