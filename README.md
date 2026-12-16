@@ -54,7 +54,7 @@ The admin panel is at `/admin`. Nothing in the learner app links to it, so bookm
    - Events: `payment.captured`, `order.paid`, `payment.failed`, `refund.processed`
 
    The webhook makes sure access is granted even if the buyer closes the tab right after paying, and removes access when you refund. To test it locally, expose port 3000 with a tunnel such as `ngrok`.
-3. Before going live, complete Razorpay KYC and switch to live keys.
+3. Before going live, complete Razorpay KYC, generate live keys and run `bash deploy/razorpay.sh`. It asks for them, checks them with Razorpay and saves them on the server. Keep test keys in `.env.local` only: on the live site anyone could "pay" with a test card.
 
 ### 5. Run
 

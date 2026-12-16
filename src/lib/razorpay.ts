@@ -34,6 +34,22 @@ export async function createRazorpayOrder(input: {
   return (await res.json()) as RazorpayOrder;
 }
 
+/** Id of the completed payment for an order, or null if it hasn't been paid (or Razorpay can't be reached). */
+export async function capturedPaymentId(orderId: string): Promise<string | null> {
+  try {
+    const res = await fetch(`${API}/orders/${encodeURIComponent(orderId)}/payments`, {
+      headers: { Authorization: authHeader() },
+      cache: "no-store",
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return null;
+    const { items } = (await res.json()) as { items?: Array<{ id: string; order_id: string; status: string }> };
+    return items?.find((p) => p.status === "captured" && p.order_id === orderId)?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function safeEqualHex(a: string, b: string): boolean {
   const ab = Buffer.from(a, "utf8");
   const bb = Buffer.from(b, "utf8");
