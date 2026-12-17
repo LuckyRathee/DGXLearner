@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { PUBLIC_POSTS_TAG } from "@/lib/public-cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
@@ -65,6 +66,7 @@ function readPost(form: FormData, status: PostStatus) {
 
 /** Everything public that lists posts. */
 function revalidateBlog(...slugs: Array<string | null | undefined>) {
+  updateTag(PUBLIC_POSTS_TAG);
   for (const path of ["/admin/blog", "/blog", "/", "/sitemap.xml", "/llms.txt", "/blog/feed.xml"]) revalidatePath(path);
   for (const slug of new Set(slugs)) if (slug) revalidatePath(`/blog/${slug}`, "layout");
 }

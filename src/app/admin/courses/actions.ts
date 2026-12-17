@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { PUBLIC_COURSES_TAG } from "@/lib/public-cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
@@ -79,6 +80,7 @@ export async function updateCourse(id: string, _prev: ActionState, form: FormDat
   revalidatePath("/admin/courses");
   revalidatePath(`/admin/courses/${id}`);
   revalidatePath("/courses", "layout");
+  updateTag(PUBLIC_COURSES_TAG);
   return { ok: true, message: "Changes saved" };
 }
 
@@ -90,6 +92,7 @@ export async function setCourseStatus(id: string, status: CourseStatus) {
   revalidatePath("/admin/courses");
   revalidatePath(`/admin/courses/${id}`);
   revalidatePath("/courses", "layout");
+  updateTag(PUBLIC_COURSES_TAG);
   return { ok: true };
 }
 
@@ -104,6 +107,7 @@ export async function deleteCourse(id: string, confirmTitle: string) {
     return { error: error.message.includes("buyers") ? "This course has buyers, so it can only be archived." : "Couldn't delete the course." };
   }
   revalidatePath("/admin/courses");
+  updateTag(PUBLIC_COURSES_TAG);
   redirect("/admin/courses");
 }
 
@@ -121,6 +125,7 @@ function fieldErrorsOf(issues: z.core.$ZodIssue[]) {
 }
 
 function revalidateCourse(courseId: string) {
+  updateTag(PUBLIC_COURSES_TAG);
   revalidatePath(`/admin/courses/${courseId}`, "layout");
   revalidatePath("/courses", "layout");
   revalidatePath("/llms-full.txt");
