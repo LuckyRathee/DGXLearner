@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { BUSINESS } from "@/lib/business";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -9,11 +10,10 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
 });
 
-// DRAFT TEMPLATE: have this reviewed before launch. Replace every [BRACKETED] value.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="[DATE]">
-      <p>[LEGAL ENTITY NAME] runs DGXLearner. This page explains what we collect and why.</p>
+    <LegalPage title="Privacy policy" from={BUSINESS.policiesFrom}>
+      <p>{BUSINESS.name} runs this website (DGXLearner, by DGXAI). This page explains what we collect and why.</p>
       <h2>What we collect</h2>
       <ul>
         <li>Your email address, your name and your password (stored only in scrambled, hashed form by Supabase).</li>
@@ -24,9 +24,9 @@ export default function PrivacyPage() {
       <h2>How we use it</h2>
       <p>To sign you in, give you access to the courses you bought, show your progress, and send receipts and essential account emails.</p>
       <h2>Service providers</h2>
-      <p>Supabase (database and sign-in), Razorpay (payments), Zoho (email), Cloudflare (hosting) and YouTube (video playback).</p>
+      <p>Supabase (database and sign-in), Razorpay (payments), Zoho (email), Amazon Web Services (hosting) and YouTube (video playback).</p>
       <h2>Your choices</h2>
-      <p>To see, correct or delete your data, email [SUPPORT EMAIL].</p>
+      <p>To see, correct or delete your data, email <a href={`mailto:${BUSINESS.email}`} className="underline">{BUSINESS.email}</a>.</p>
     </LegalPage>
   );
 }

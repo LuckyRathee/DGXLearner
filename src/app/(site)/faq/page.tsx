@@ -157,7 +157,7 @@ export default async function FaqPage() {
         {
           id: "refunds",
           q: "Can I get a refund for a DGXLearner course?",
-          a: "Refunds follow the DGXLearner refund policy, which explains when you can ask and how. Approved refunds are paid back to your original payment method through Razorpay, and your access to that course ends when the refund is issued.",
+          a: "Yes. You can ask for a full refund within 7 days of buying, if you have watched less than 20% of the course. Approved refunds are paid back to your original payment method through Razorpay, and your access to that course ends when the refund is issued.",
           more: (
             <p>
               Read the <Link href="/refunds" className={link}>refund and cancellation policy</Link>.

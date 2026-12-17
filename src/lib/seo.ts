@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BUSINESS } from "@/lib/business";
 
 export const SITE_NAME = "DGXLearner";
 export const ORG_NAME = "DGXAI";
@@ -90,8 +91,10 @@ export function organizationJsonLd() {
     name: ORG_NAME,
     url: SITE_URL,
     logo: { "@type": "ImageObject", url: absoluteUrl("/logo-mark.svg") },
-    // TODO(owner): add DGXAI's public profiles (LinkedIn, YouTube, X, Instagram...) as `sameAs: [...]`,
-    // and a support `email` once /contact shows a real address. Left out until they exist.
+    email: BUSINESS.email,
+    telephone: BUSINESS.phoneLink,
+    address: { "@type": "PostalAddress", addressLocality: "Delhi", addressCountry: "IN" },
+    // TODO(owner): add DGXAI's public profiles (LinkedIn, YouTube, X, Instagram...) as `sameAs: [...]`.
   };
 }
 
