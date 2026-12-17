@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "DGXLearner by DGXAI",
-    short_name: "DGXLearner",
+    name: "DGX Learner by DGXAI",
+    short_name: "DGX Learner",
     description: "Practical tech courses from DGXAI.",
     start_url: "/",
     display: "standalone",

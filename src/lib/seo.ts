@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { BUSINESS } from "@/lib/business";
 
-export const SITE_NAME = "DGXLearner";
+/** The name Google shows above each result. Keep it the same in the home page title and the JSON-LD. */
+export const SITE_NAME = "DGX Learner";
 export const ORG_NAME = "DGXAI";
 const PRODUCTION_URL = "https://edu.dgxai.in";
 
@@ -23,7 +24,7 @@ export function absoluteUrl(path = "/"): string {
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
-export const SHARE_IMAGE_ALT = "DGXLearner by DGXAI: practical courses for the tech industry";
+export const SHARE_IMAGE_ALT = "DGX Learner by DGXAI: practical courses for the tech industry";
 
 export const noIndex: Metadata["robots"] = { index: false, follow: false };
 
@@ -103,7 +104,8 @@ export function websiteJsonLd() {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     name: SITE_NAME,
-    url: SITE_URL,
+    alternateName: ["DGXLearner", "DGXAI Learner"],
+    url: `${SITE_URL}/`,
     inLanguage: "en-IN",
     publisher: { "@id": ORG_ID },
   };

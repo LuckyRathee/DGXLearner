@@ -18,7 +18,7 @@ import { getPublishedCourses } from "@/lib/public-courses";
 import { ORG_ID, WEBSITE_ID, absoluteUrl, pageMetadata } from "@/lib/seo";
 import { formatTotalDuration } from "@/lib/youtube";
 
-const title = "DGXLearner: Practical Tech Courses for Learners in India";
+const title = "DGX Learner: Practical Tech Courses for Learners in India";
 const description =
   "Learn tech skills by building. Self-paced courses from DGXAI with real projects, a clear order and one-time prices in rupees, starting with AI engineering.";
 

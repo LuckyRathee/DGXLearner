@@ -11,7 +11,7 @@ export function IdentityBlock() {
         ["Organisation", ORG_NAME],
         ["Platform", SITE_NAME],
         ["Website", <a key="w" href={SITE_URL} className="underline underline-offset-2 hover:text-accent-text">{new URL(SITE_URL).host}</a>],
-        ["What it offers", "Practical online tech courses, priced in Indian rupees"],
+        ["What it offers", "Practical online tech roadmaps, priced in Indian rupees"],
         ["Contact", <Link key="c" href="/contact" className="underline underline-offset-2 hover:text-accent-text">Contact page</Link>],
       ]}
     />

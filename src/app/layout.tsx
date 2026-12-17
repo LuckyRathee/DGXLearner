@@ -16,7 +16,7 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
-const defaultTitle = "DGXLearner: Practical Tech Courses by DGXAI";
+const defaultTitle = `${SITE_NAME}: Practical Tech Courses by DGXAI`;
 const defaultDescription =
   "Practical tech courses from DGXAI for learners in India. Project-first video lessons, progress tracking and prices in Indian rupees.";
 
@@ -26,7 +26,7 @@ const defaultDescription =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
-  title: { default: defaultTitle, template: "%s · DGXLearner" },
+  title: { default: defaultTitle, template: `%s · ${SITE_NAME}` },
   description: defaultDescription,
   keywords: [
     "tech courses India",
@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     "MCP",
     "online courses in rupees",
     "DGXAI",
+    SITE_NAME,
     "DGXLearner",
   ],
   authors: [{ name: ORG_NAME, url: SITE_URL }],
