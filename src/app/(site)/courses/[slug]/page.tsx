@@ -8,6 +8,8 @@ import { CurriculumList, countLabel } from "@/components/curriculum-list";
 import { formatPrice } from "@/lib/money";
 import { env } from "@/lib/env";
 import { courseFacts, completionRules, durationLabel, passMarkLabel, plural } from "@/lib/course-facts";
+import { extrasFor } from "@/lib/course-extras";
+import { getPublishedPosts } from "@/lib/posts";
 import { courseDescription, courseFaq, courseJsonLd } from "@/lib/course-seo";
 import { termsForCourse } from "@/lib/glossary";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { course, curriculum } = data;
   // Share images come from ./opengraph-image.tsx; leaving openGraph.images unset lets that file apply.
   return pageMetadata({
-    title: course.title,
+    title: extrasFor(course.slug)?.seoTitle ?? course.title,
     description: courseDescription(course, courseFacts(course, curriculum)),
     path: `/courses/${course.slug}`,
     // Only published courses are meant for search; archived ones stay visible to their owners.
@@ -56,6 +58,10 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const published = course.status === "published";
   const faq = courseFaq(course, facts, env.razorpayConfigured());
   const terms = termsForCourse(course.slug);
+  // Posts that name this course as their related course, link to it in their text, or share its subject.
+  const guides = (await getPublishedPosts())
+    .filter((p) => p.course_id === course.id || p.body.includes(`/courses/${course.slug}`) || (p.topic && p.topic === course.subject))
+    .slice(0, 4);
   const updated = updatedFmt.format(new Date(course.updated_at));
   const passMarks = passMarkLabel(facts);
   const duration = durationLabel(facts);
@@ -199,6 +205,20 @@ export default async function CoursePage({ params, searchParams }: Props) {
                     >
                       {term.term}
                     </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {guides.length ? (
+            <section aria-labelledby="guides" className="flex flex-col gap-3">
+              <h2 id="guides" className="text-title font-semibold">Guides from the blog</h2>
+              <ul className="flex max-w-[68ch] flex-col gap-3">
+                {guides.map((p) => (
+                  <li key={p.id} className="flex flex-col">
+                    <Link href={`/blog/${p.slug}`} className="font-medium underline underline-offset-2 hover:text-accent-text">{p.title}</Link>
+                    {p.excerpt ? <span className="text-ink-2">{p.excerpt}</span> : null}
                   </li>
                 ))}
               </ul>

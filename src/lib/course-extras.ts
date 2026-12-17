@@ -16,6 +16,10 @@ export interface CourseExtras {
   level?: string;
   /** Language of the course. Defaults to English. */
   language?: string;
+  /** Page title for search results and browser tabs. The course keeps its own name on the page. */
+  seoTitle?: string;
+  /** Finishes "Choose this if…" in the guide on /courses. */
+  chooseIf?: string;
 }
 
 export const courseExtras: Record<string, CourseExtras> = {
@@ -35,6 +39,32 @@ export const courseExtras: Record<string, CourseExtras> = {
     // TODO(owner): level is not stated in the description. Set e.g. "Intermediate" if you want it shown.
     // TODO(owner): confirm the language. Some embedded videos (e.g. CampusX) may be in Hindi; if so, set
     // language: "English and Hindi".
+    chooseIf: "you can already code and want a weekly AI project to put on GitHub.",
+  },
+  "ai-engineer-6-weeks-gen-z": {
+    chooseIf: "you want to start AI engineering from Python, with short lessons, quizzes and a final exam.",
+  },
+  "ai-fde-4-weeks": {
+    // From the description: "CampusX lessons are in Hindi/Hinglish; the rest are in English."
+    language: "English, with some lessons in Hindi/Hinglish",
+    seoTitle: "Forward Deployed Engineer (FDE) Course in India",
+    chooseIf: "you know some Python and want to build AI systems for customers and get them into production.",
+  },
+  "full-stack-6-weeks": {
+    seoTitle: "Full Stack Developer Course for Beginners, 6 Weeks",
+    chooseIf: "you want to build complete websites and apps, from the page people see to the database behind it.",
+  },
+  "data-analyst-4-weeks": {
+    seoTitle: "Data Analyst Course: Excel, SQL and Power BI",
+    chooseIf: "you like finding answers in numbers and explaining them with charts and dashboards.",
+  },
+  "devops-cloud-6-weeks": {
+    seoTitle: "DevOps Course with AWS for Beginners, 6 Weeks",
+    chooseIf: "you want to put software online and keep it running with Linux, Docker, Kubernetes and AWS.",
+  },
+  "cybersecurity-4-weeks": {
+    seoTitle: "Cybersecurity Course for Beginners, 4 Weeks",
+    chooseIf: "you want to learn how systems are attacked and defended, practising only in safe labs.",
   },
 };
 
