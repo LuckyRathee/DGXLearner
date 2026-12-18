@@ -40,6 +40,8 @@ export function absoluteUrl(path = "/"): string {
   return path === "/" ? SITE_URL : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** The site's home as an entity URL (organisation and website), written the way dgxai.in links to it. */
+export const HOME_URL = `${SITE_URL}/`;
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
@@ -128,7 +130,7 @@ export function organizationJsonLd(): JsonLdNode {
     "@id": ORG_ID,
     name: SITE_NAME,
     alternateName: SITE_ALT_NAMES,
-    url: absoluteUrl("/"),
+    url: HOME_URL,
     description: `${SITE_NAME} is the online course platform of ${PARENT_NAME}: practical, self-paced tech courses for learners in India, priced in Indian rupees.`,
     logo: { "@type": "ImageObject", "@id": `${SITE_URL}/#logo`, url: absoluteUrl("/logo-mark.svg") },
     image: { "@id": `${SITE_URL}/#logo` },
@@ -156,7 +158,7 @@ export function websiteJsonLd(): JsonLdNode {
     "@id": WEBSITE_ID,
     name: SITE_NAME,
     alternateName: SITE_ALT_NAMES,
-    url: absoluteUrl("/"),
+    url: HOME_URL,
     inLanguage: "en-IN",
     publisher: { "@id": ORG_ID },
   };

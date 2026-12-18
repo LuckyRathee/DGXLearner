@@ -1,6 +1,6 @@
 import { completionRules, plural, structureLabel, type CourseFacts } from "@/lib/course-facts";
 import { formatTotalDuration } from "@/lib/youtube";
-import { ORG_ID, PARENT_NAME, PARENT_ORG, SITE_NAME, absoluteUrl, fitDescription, type JsonLdNode } from "@/lib/seo";
+import { HOME_URL, ORG_ID, PARENT_NAME, PARENT_ORG, SITE_NAME, absoluteUrl, fitDescription, type JsonLdNode } from "@/lib/seo";
 import type { Course } from "@/lib/types";
 
 /**
@@ -124,7 +124,7 @@ export function courseJsonLd(course: Course, f: CourseFacts, opts: { published: 
       "@type": "EducationalOrganization",
       "@id": ORG_ID,
       name: SITE_NAME,
-      url: absoluteUrl("/"),
+      url: HOME_URL,
       parentOrganization: { ...PARENT_ORG },
     },
     publisher: { "@id": ORG_ID },
