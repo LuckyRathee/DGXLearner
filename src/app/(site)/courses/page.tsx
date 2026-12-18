@@ -7,14 +7,13 @@ import { SubjectNav, courseSubjects } from "@/components/subject-nav";
 import { EmptyState } from "@/components/ui";
 import { JsonLd } from "@/components/json-ld";
 import { extrasFor } from "@/lib/course-extras";
-import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { absoluteUrl, breadcrumbJsonLd, pageGraph, pageMetadata, webPageJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Online Tech Courses in India with Prices",
-  description:
-    "Compare online courses in AI engineering, full stack, data analysis, DevOps and cybersecurity. Full outlines, prices in rupees and lifetime access.",
-  path: "/courses",
-});
+const title = "Online Tech Courses in India with Prices";
+const description =
+  "Compare online courses in AI engineering, full stack, data analysis, DevOps and cybersecurity. Full outlines, prices in rupees and lifetime access.";
+
+export const metadata: Metadata = pageMetadata({ title, description, path: "/courses" });
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ subject?: string | string[] }> }) {
   const { subject } = await searchParams;
@@ -35,23 +34,35 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
     <main className="site-container flex flex-col gap-10 pt-8 pb-16 sm:pt-12 sm:pb-24">
       {all.length ? (
         <JsonLd
-          data={{
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: "DGX Learner courses",
-            itemListElement: all.map((c, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              url: absoluteUrl(`/courses/${c.slug}`),
-              name: c.title,
-            })),
-          }}
+          data={pageGraph(
+            webPageJsonLd({
+              path: "/courses",
+              type: "CollectionPage",
+              name: title,
+              description,
+              mainEntity: { "@id": `${absoluteUrl("/courses")}#list` },
+              dateModified: all.reduce((d, c) => (c.updated_at > d ? c.updated_at : d), all[0].updated_at),
+            }),
+            breadcrumbJsonLd("/courses", [{ name: "Home", path: "/" }, { name: "Courses", path: "/courses" }]),
+            {
+              "@type": "ItemList",
+              "@id": `${absoluteUrl("/courses")}#list`,
+              name: "DGX Learner courses",
+              numberOfItems: all.length,
+              itemListElement: all.map((c, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                url: absoluteUrl(`/courses/${c.slug}`),
+                name: c.title,
+              })),
+            },
+          )}
         />
       ) : null}
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-display font-semibold tracking-[-0.01em]">Courses</h1>
+        <h1 className="text-display font-semibold tracking-[-0.01em]">Online tech courses</h1>
         <p className="max-w-[68ch] text-muted">
-          Online tech courses from the DGXAI team for learners in India. Each one puts video lessons in a clear order, and you study at your own
+          Online tech courses from DGX Learner, part of DGXai, for learners in India. Each one puts video lessons in a clear order, and you study at your own
           pace. You pay once in rupees and keep access for life. Open a course to see its full outline before you buy.
         </p>
       </div>

@@ -4,6 +4,7 @@ import { LinkButton, Wordmark, cx } from "@/components/ui";
 import { NavLink } from "@/components/nav-link";
 import { AccountMenu } from "@/components/account-menu";
 import { TabBar } from "@/components/tab-bar";
+import { PARENT_NAME, PARENT_ORG, PARENT_TAGLINE } from "@/lib/seo";
 
 export async function SiteHeader() {
   const profile = await getProfile();
@@ -12,7 +13,7 @@ export async function SiteHeader() {
       <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
         {/* Phones under 430px drop the "Learner" label, and under 360px the gaps tighten, so the row fits down to 320px. */}
         <div className="site-container flex h-14 items-center gap-2 min-[360px]:gap-6 sm:h-16 sm:gap-10">
-          <Link href={profile ? "/home" : "/"} aria-label="DGXLearner home" className="shrink-0 max-[429px]:[&_.label-mono]:hidden">
+          <Link href={profile ? "/home" : "/"} aria-label="DGX Learner home" className="shrink-0 max-[429px]:[&_.label-mono]:hidden">
             <Wordmark />
           </Link>
           {/* Signed-in phones use the bottom tab bar instead of these links. */}
@@ -44,7 +45,7 @@ export async function SiteTabBar() {
 
 const footerGroups = [
   { title: "Learn", links: [["Courses", "/courses"], ["Blog", "/blog"], ["AI glossary", "/learn/glossary"]] },
-  { title: "DGXAI", links: [["About", "/about"], ["FAQ", "/faq"], ["Contact", "/contact"]] },
+  { title: "DGX Learner", links: [["About", "/about"], ["FAQ", "/faq"], ["Contact", "/contact"]] },
   { title: "Policies", links: [["Terms", "/terms"], ["Privacy", "/privacy"], ["Refunds", "/refunds"]] },
 ];
 
@@ -55,7 +56,13 @@ export function SiteFooter() {
         <div className="flex max-w-[36ch] flex-col gap-2 max-sm:w-full">
           <span className="text-ink"><Wordmark /></span>
           <p>Practical tech courses for learners in India.</p>
-          <p>© {new Date().getFullYear()} DGXAI</p>
+          <p>
+            Part of{" "}
+            <a href={PARENT_ORG.url} className="text-ink underline underline-offset-2 hover:text-accent-text">
+              {PARENT_NAME} — {PARENT_TAGLINE}
+            </a>
+          </p>
+          <p>© {new Date().getFullYear()} {PARENT_NAME}</p>
         </div>
         <nav className="grid grid-cols-3 gap-x-8 max-sm:w-full sm:gap-x-16" aria-label="Footer">
           {footerGroups.map((g) => (

@@ -17,8 +17,17 @@ export function CourseCard({
   return (
     <Link href={`/courses/${course.slug}`} className="group flex flex-col gap-3.5 text-ink">
       {course.thumbnail_url ? (
+        // Covers are 16:9; width and height reserve the space. Cards past the first row load when scrolled to.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={course.thumbnail_url} alt="" className="aspect-video w-full rounded-[6px] object-cover" />
+        <img
+          src={course.thumbnail_url}
+          alt=""
+          width={640}
+          height={360}
+          loading={index != null && index > 4 ? "lazy" : undefined}
+          decoding="async"
+          className="aspect-video h-auto w-full rounded-[6px] object-cover"
+        />
       ) : (
         <Cover index={index} title={course.title} />
       )}

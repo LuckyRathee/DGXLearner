@@ -50,7 +50,7 @@ export function SignInForm({ next, notice }: { next: string | null; notice?: str
       <div className="flex flex-col gap-2">
         <h1 className="text-display font-semibold tracking-[-0.01em]">Sign in</h1>
         <p className="text-muted">
-          New to DGXLearner?{" "}
+          New to DGX Learner?{" "}
           <Link href={`/signup${q}`} className="font-medium text-ink underline hover:text-accent-text">
             Create an account
           </Link>

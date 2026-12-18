@@ -14,10 +14,10 @@ export async function GET() {
   });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
-<title>DGXLearner blog</title>
+<title>DGX Learner blog</title>
 <link>${esc(absoluteUrl("/blog"))}</link>
 <atom:link href="${esc(absoluteUrl("/blog/feed.xml"))}" rel="self" type="application/rss+xml"/>
-<description>Guides to tech skills from DGXAI</description>
+<description>Guides to tech skills from DGXai</description>
 <language>en-in</language>
 ${items.join("\n")}
 </channel></rss>

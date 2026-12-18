@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* DGXLearner design tokens — "Signal orange" (see PLAN.md §9) */
+/* DGX Learner design tokens — "Signal orange" (see PLAN.md §9) */
 @theme {
   --color-paper: #f7f6f3;
   --color-surface: #ffffff;

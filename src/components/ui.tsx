@@ -162,7 +162,7 @@ export function Cover({
   return (
     <div className={cx("flex aspect-video flex-col justify-between rounded-[6px] bg-theater", pad, className)}>
       <span className={cx("label-mono text-faint", size === "sm" && "text-[10px]")}>
-        DGXAI{index != null ? ` · Course ${String(index).padStart(2, "0")}` : ""}
+        DGXai{index != null ? ` · Course ${String(index).padStart(2, "0")}` : ""}
       </span>
       <div className="flex flex-col gap-2.5">
         {size !== "sm" ? <span className="font-semibold tracking-[-0.01em] text-white"><span className={titleCls}>{title}</span></span> : null}
@@ -198,7 +198,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return <div className={cx("rounded-[8px] border border-line bg-surface", className)} {...props} />;
 }
 
-/** The DGXAI mark: a D and an X cut from one shape, with the signal-orange corner. */
+/** The DGXai mark: a D and an X cut from one shape, with the signal-orange corner. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 303 171" aria-hidden="true" className={cx("h-[15px] w-auto shrink-0", className)}>
@@ -213,7 +213,7 @@ export function Wordmark({ suffix = "Learner" }: { suffix?: string }) {
     <span className="flex items-center gap-2.5">
       <LogoMark />
       <span className="flex items-baseline gap-2">
-        <span className="text-[17px] font-semibold tracking-[-0.01em]">DGXAI</span>
+        <span className="text-[17px] font-semibold tracking-[-0.01em]">DGXai</span>
         <span className="label-mono text-muted">{suffix}</span>
       </span>
     </span>

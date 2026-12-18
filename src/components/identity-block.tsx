@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { KeyFacts } from "@/components/key-facts";
-import { ORG_NAME, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { PARENT_NAME, PARENT_ORG, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 /** Who runs this site. Keep in step with organizationJsonLd() in src/lib/seo.ts. */
 export function IdentityBlock() {
+  const link = "underline underline-offset-2 hover:text-accent-text";
   return (
     <KeyFacts
       caption="At a glance"
       rows={[
-        ["Organisation", ORG_NAME],
         ["Platform", SITE_NAME],
-        ["Website", <a key="w" href={SITE_URL} className="underline underline-offset-2 hover:text-accent-text">{new URL(SITE_URL).host}</a>],
+        ["Run by", <a key="o" href={PARENT_ORG.url} className={link}>{PARENT_NAME} ({PARENT_ORG.legalName})</a>],
+        ["Website", <a key="w" href={`${SITE_URL}/`} className={link}>{new URL(SITE_URL).host}</a>],
         ["What it offers", "Practical online tech roadmaps, priced in Indian rupees"],
-        ["Contact", <Link key="c" href="/contact" className="underline underline-offset-2 hover:text-accent-text">Contact page</Link>],
+        ["Contact", <Link key="c" href="/contact" className={link}>Contact page</Link>],
       ]}
     />
   );

@@ -4,18 +4,19 @@ import { JsonLd } from "@/components/json-ld";
 import { PostGrid } from "@/components/post-card";
 import { EmptyState, LinkButton, cx } from "@/components/ui";
 import { getPublishedPosts } from "@/lib/posts";
-import { ORG_ID, WEBSITE_ID, absoluteUrl, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { ORG_ID, SITE_NAME, WEBSITE_ID, absoluteUrl, breadcrumbJsonLd, pageGraph, pageMetadata, webPageJsonLd } from "@/lib/seo";
 
+const title = "Tech skills and careers blog";
 const description =
-  "Plain-English guides to working in tech from DGXAI: what things mean, what to learn first, how to build real projects and how to show your work.";
+  "Plain-English guides to working in tech from DGX Learner: what things mean, what to learn first, how to build real projects and how to show your work.";
 
 type Props = { searchParams: Promise<{ topic?: string | string[] }> };
 
 export async function generateMetadata(): Promise<Metadata> {
   const posts = await getPublishedPosts();
   return {
-    ...pageMetadata({ title: "Tech skills and careers blog", description, path: "/blog", noindex: posts.length === 0 }),
-    alternates: { canonical: "/blog", types: { "application/rss+xml": "/blog/feed.xml" } },
+    ...pageMetadata({ title, description, path: "/blog", noindex: posts.length === 0 }),
+    alternates: { canonical: absoluteUrl("/blog"), types: { "application/rss+xml": "/blog/feed.xml" } },
   };
 }
 
@@ -32,30 +33,40 @@ export default async function BlogPage({ searchParams }: Props) {
       {posts.length ? (
         <>
           <JsonLd
-            data={{
-              "@context": "https://schema.org",
-              "@type": "Blog",
-              "@id": `${absoluteUrl("/blog")}#blog`,
-              url: absoluteUrl("/blog"),
-              name: "DGXLearner blog",
-              description,
-              inLanguage: "en-IN",
-              isPartOf: { "@id": WEBSITE_ID },
-              publisher: { "@id": ORG_ID },
-              blogPost: posts.map((p) => ({
-                "@type": "BlogPosting",
-                "@id": `${absoluteUrl(`/blog/${p.slug}`)}#post`,
-                headline: p.title,
-                url: absoluteUrl(`/blog/${p.slug}`),
-                datePublished: p.published_at,
-              })),
-            }}
+            data={pageGraph(
+              webPageJsonLd({
+                path: "/blog",
+                type: "CollectionPage",
+                name: `${title} · ${SITE_NAME}`,
+                description,
+                mainEntity: { "@id": `${absoluteUrl("/blog")}#blog` },
+                dateModified: posts.reduce((d, p) => (p.updated_at > d ? p.updated_at : d), posts[0].updated_at),
+              }),
+              breadcrumbJsonLd("/blog", [{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }]),
+              {
+                "@type": "Blog",
+                "@id": `${absoluteUrl("/blog")}#blog`,
+                url: absoluteUrl("/blog"),
+                name: `${SITE_NAME} blog`,
+                description,
+                inLanguage: "en-IN",
+                isPartOf: { "@id": WEBSITE_ID },
+                publisher: { "@id": ORG_ID },
+                blogPost: posts.map((p) => ({
+                  "@type": "BlogPosting",
+                  "@id": `${absoluteUrl(`/blog/${p.slug}`)}#post`,
+                  headline: p.title,
+                  url: absoluteUrl(`/blog/${p.slug}`),
+                  datePublished: p.published_at,
+                  dateModified: p.updated_at,
+                })),
+              },
+            )}
           />
-          <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }])} />
         </>
       ) : null}
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-display font-semibold tracking-[-0.01em]">Blog</h1>
+        <h1 className="text-display font-semibold tracking-[-0.01em]">{title}</h1>
         <p className="max-w-[60ch] text-muted">Plain-English guides to tech skills: what things mean, what to learn first, and how to build them.</p>
       </div>
       {topics.length > 1 ? (

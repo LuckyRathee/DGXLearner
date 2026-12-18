@@ -15,12 +15,12 @@ import { sharedFaq } from "@/lib/faq-answers";
 import { glossary } from "@/lib/glossary";
 import { getPublishedPosts } from "@/lib/posts";
 import { getPublishedCourses } from "@/lib/public-courses";
-import { ORG_ID, WEBSITE_ID, absoluteUrl, pageMetadata } from "@/lib/seo";
+import { ORG_ID, absoluteUrl, pageGraph, pageMetadata, webPageJsonLd } from "@/lib/seo";
 import { formatTotalDuration } from "@/lib/youtube";
 
 const title = "DGX Learner: Practical Tech Courses for Learners in India";
 const description =
-  "Learn tech skills by building. Self-paced courses from DGXAI with real projects, a clear order and one-time prices in rupees, starting with AI engineering.";
+  "Learn tech skills by building. Self-paced courses from DGXai with real projects, a clear order and one-time prices in rupees, starting with AI engineering.";
 
 export const metadata: Metadata = { ...pageMetadata({ title, description, path: "/" }), title: { absolute: title } };
 
@@ -84,35 +84,30 @@ export default async function FrontPage() {
   return (
     <main className="flex flex-col">
       <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "WebPage",
-              "@id": `${absoluteUrl("/")}#page`,
-              url: absoluteUrl("/"),
-              name: title,
-              description,
-              inLanguage: "en-IN",
-              isPartOf: { "@id": WEBSITE_ID },
-              about: { "@id": ORG_ID },
-            },
-            ...(courses.length
-              ? [
-                  {
-                    "@type": "ItemList",
-                    name: "DGXLearner courses",
-                    itemListElement: courses.map(({ course }, i) => ({
-                      "@type": "ListItem",
-                      position: i + 1,
-                      url: absoluteUrl(`/courses/${course.slug}`),
-                      name: course.title,
-                    })),
-                  },
-                ]
-              : []),
-          ],
-        }}
+        data={pageGraph(
+          webPageJsonLd({
+            path: "/",
+            name: title,
+            description,
+            breadcrumb: false,
+            about: { "@id": ORG_ID },
+            ...(courses.length ? { mainEntity: { "@id": `${absoluteUrl("/")}#courses` } } : {}),
+          }),
+          courses.length
+            ? {
+                "@type": "ItemList",
+                "@id": `${absoluteUrl("/")}#courses`,
+                name: "DGX Learner courses",
+                numberOfItems: courses.length,
+                itemListElement: courses.map(({ course }, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url: absoluteUrl(`/courses/${course.slug}`),
+                  name: course.title,
+                })),
+              }
+            : null,
+        )}
       />
 
       <section aria-labelledby="hero" className="border-b border-line">
@@ -122,7 +117,7 @@ export default async function FrontPage() {
               Learn tech skills by building
             </h1>
             <p className="max-w-[54ch] text-[17px] leading-7 text-ink-2">
-              Practical, self-paced courses from DGXAI for people in India who want to work in tech. Follow a clear order,
+              Practical, self-paced courses from DGXai for people in India who want to work in tech. Follow a clear order,
               build real projects and check what you know. We&apos;re starting with AI engineering.
             </p>
             <div className="flex flex-wrap gap-3">

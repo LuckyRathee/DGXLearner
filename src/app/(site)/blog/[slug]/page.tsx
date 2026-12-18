@@ -8,9 +8,29 @@ import { PostGrid } from "@/components/post-card";
 import { LinkButton } from "@/components/ui";
 import { postDate, postSections, readingMinutes, wordCount } from "@/lib/post-text";
 import { getPostBySlug, getPublishedPosts } from "@/lib/posts";
-import { ORG_ID, WEBSITE_ID, absoluteUrl, breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
+import { getPublishedCourses } from "@/lib/public-courses";
+import {
+  ORG_ID,
+  PARENT_NAME,
+  PARENT_ORG,
+  SITE_NAME,
+  WEBSITE_ID,
+  absoluteUrl,
+  breadcrumbJsonLd,
+  faqJsonLd,
+  pageGraph,
+  pageMetadata,
+  webPageJsonLd,
+} from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** A byline naming DGX Learner or DGXai is the organisation itself; any other byline is a person. */
+function authorNode(name: string) {
+  if (name.startsWith(SITE_NAME)) return { "@id": ORG_ID };
+  if (new RegExp(`^${PARENT_NAME}\\b`, "i").test(name)) return { ...PARENT_ORG };
+  return { "@type": "Person", name };
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -43,9 +63,17 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
 
   const published = post.status === "published";
-  const url = absoluteUrl(`/blog/${post.slug}`);
+  const path = `/blog/${post.slug}`;
+  const url = absoluteUrl(path);
   const sections = postSections(post.body);
-  const course = post.courses?.status === "published" ? post.courses : null;
+  // The post's own related course; else a published course its text links to; else one on the same subject.
+  const ownCourse = post.courses?.status === "published" ? post.courses : null;
+  const catalogue = ownCourse ? [] : (await getPublishedCourses()).map((c) => c.course);
+  const course =
+    ownCourse ??
+    catalogue.find((c) => post.body.includes(`/courses/${c.slug}`)) ??
+    (post.topic ? catalogue.find((c) => c.subject === post.topic) : undefined) ??
+    null;
   const others = (await getPublishedPosts()).filter((p) => p.id !== post.id);
   const related = [...others.filter((p) => post.topic && p.topic === post.topic), ...others.filter((p) => !post.topic || p.topic !== post.topic)].slice(0, 3);
   const date = post.published_at ? postDate(post.published_at) : null;
@@ -56,26 +84,38 @@ export default async function PostPage({ params }: Props) {
       {published ? (
         <>
           <JsonLd
-            data={{
-              "@context": "https://schema.org",
-              "@type": "BlogPosting",
-              "@id": `${url}#post`,
-              mainEntityOfPage: url,
-              headline: post.title,
-              description: post.excerpt,
-              image: post.cover_url ?? absoluteUrl("/opengraph-image"),
-              datePublished: post.published_at,
-              dateModified: post.updated_at,
-              author: /^DGXAI\b/i.test(post.author_name) ? { "@id": ORG_ID } : { "@type": "Person", name: post.author_name },
-              publisher: { "@id": ORG_ID },
-              isPartOf: { "@id": WEBSITE_ID },
-              inLanguage: "en-IN",
-              wordCount: wordCount(post.body),
-              ...(post.topic ? { articleSection: post.topic } : {}),
-            }}
+            data={pageGraph(
+              webPageJsonLd({
+                path,
+                name: post.title,
+                description: post.excerpt || post.title,
+                mainEntity: { "@id": `${url}#post` },
+                ...(post.published_at ? { datePublished: post.published_at } : {}),
+                dateModified: post.updated_at,
+              }),
+              breadcrumbJsonLd(path, [{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path }]),
+              {
+                "@type": "BlogPosting",
+                "@id": `${url}#post`,
+                url,
+                mainEntityOfPage: { "@id": `${url}#webpage` },
+                headline: post.title,
+                description: post.excerpt,
+                image: post.cover_url ?? absoluteUrl("/opengraph-image"),
+                ...(post.published_at ? { datePublished: post.published_at } : {}),
+                dateModified: post.updated_at,
+                author: authorNode(post.author_name),
+                publisher: { "@id": ORG_ID },
+                isPartOf: [{ "@id": WEBSITE_ID }, { "@id": `${absoluteUrl("/blog")}#blog` }],
+                inLanguage: "en-IN",
+                wordCount: wordCount(post.body),
+                ...(post.topic ? { articleSection: post.topic } : {}),
+                ...(post.takeaways.length ? { abstract: post.takeaways.join(" ") } : {}),
+                ...(course ? { mentions: { "@id": `${absoluteUrl(`/courses/${course.slug}`)}#course` } } : {}),
+              },
+              post.faqs.length ? faqJsonLd(path, post.faqs) : null,
+            )}
           />
-          <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path: `/blog/${post.slug}` }])} />
-          {post.faqs.length ? <JsonLd data={faqJsonLd(post.faqs)} /> : null}
         </>
       ) : null}
 
@@ -103,7 +143,7 @@ export default async function PostPage({ params }: Props) {
           </header>
           {post.cover_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={post.cover_url} alt={post.cover_alt} className="h-auto w-full rounded-[8px]" />
+            <img src={post.cover_url} alt={post.cover_alt} fetchPriority="high" className="h-auto w-full rounded-[8px]" />
           ) : null}
           {post.takeaways.length ? (
             <section aria-labelledby="takeaways" className="flex flex-col gap-2.5 rounded-[8px] border border-line bg-surface p-4 sm:p-5">

@@ -22,10 +22,16 @@ const disallow = [
 ];
 const allow = ["/", "/courses/*/opengraph-image", "/courses/*/twitter-image"];
 
-/** Search and AI answer-engine crawlers. A named group ignores the "*" group, so each repeats the rules. */
+/**
+ * Search and AI answer-engine crawlers, all welcome on public pages. A named group ignores the "*" group,
+ * so each repeats the rules.
+ */
 const namedBots = [
   "Googlebot",
   "Bingbot",
+  "Applebot",
+  "DuckDuckBot",
+  "DuckAssistBot",
   "GPTBot",
   "OAI-SearchBot",
   "ChatGPT-User",
@@ -36,6 +42,9 @@ const namedBots = [
   "Perplexity-User",
   "Google-Extended",
   "Applebot-Extended",
+  "Meta-ExternalAgent",
+  "Amazonbot",
+  "MistralAI-User",
   "CCBot",
 ];
 

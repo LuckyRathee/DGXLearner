@@ -122,7 +122,7 @@ export default async function HomePage() {
       {explore.length ? (
         <section className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-title font-semibold">{owned.length ? "More from DGXAI" : "Explore courses"}</h2>
+            <h2 className="text-title font-semibold">{owned.length ? "More from DGXai" : "Explore courses"}</h2>
             <Link href="/courses" className="text-small text-muted hover:text-ink">Browse catalog →</Link>
           </div>
           <ul className="border-t border-line">

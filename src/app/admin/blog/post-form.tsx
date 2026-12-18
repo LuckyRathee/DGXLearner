@@ -178,7 +178,7 @@ export function PostForm({
             <datalist id="topics">{topics.map((t) => <option key={t} value={t} />)}</datalist>
           </Field>
           <Field label="Author" htmlFor="author_name" hint="a real name builds trust" error={fe.author_name}>
-            <Input id="author_name" name="author_name" maxLength={80} defaultValue={post?.author_name ?? "DGXAI team"} />
+            <Input id="author_name" name="author_name" maxLength={80} defaultValue={post?.author_name ?? "DGXai team"} />
           </Field>
           <Field label="Related course" htmlFor="course_id" hint="linked at the end">
             <Select id="course_id" name="course_id" defaultValue={post?.course_id ?? ""}>

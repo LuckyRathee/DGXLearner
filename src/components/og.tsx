@@ -11,7 +11,7 @@ export const ogColors = {
   theater: "#141414",
 };
 
-/** The DGXAI mark, same paths as LogoMark in components/ui.tsx. */
+/** The DGXai mark, same paths as LogoMark in components/ui.tsx. */
 export function OgMark({ height, color }: { height: number; color: string }) {
   return (
     <svg width={Math.round((height * 303) / 171)} height={height} viewBox="0 0 303 171">
@@ -26,7 +26,7 @@ export function OgWordmark({ color, labelColor, scale = 1 }: { color: string; la
     <div style={{ display: "flex", alignItems: "center", gap: 18 * scale }}>
       <OgMark height={30 * scale} color={color} />
       <div style={{ display: "flex", alignItems: "baseline", gap: 14 * scale }}>
-        <span style={{ fontSize: 34 * scale, color, letterSpacing: -0.5 }}>DGXAI</span>
+        <span style={{ fontSize: 34 * scale, color, letterSpacing: -0.5 }}>DGXai</span>
         <span style={{ fontSize: 20 * scale, color: labelColor, letterSpacing: 3, textTransform: "uppercase" }}>Learner</span>
       </div>
     </div>
