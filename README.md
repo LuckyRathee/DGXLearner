@@ -1,6 +1,6 @@
 # DGXLearner
 
-The course platform for **DGXAI**. Learners create an account with email and password (and say what they do: student, working, …), buy a course (with an optional coupon), watch its video lessons and track their progress. Admins manage courses, lessons, prices, coupons, sales and learner access.
+The course platform of **DGXai**, live as **DGX Learner** at https://edu.dgxai.in. Learners create an account with email and password (and say what they do: student, working, …), buy a course (with an optional coupon), watch its video lessons and track their progress. Admins manage courses, lessons, prices, coupons, sales and learner access.
 
 ## Features
 
@@ -83,6 +83,14 @@ Grading, the test lock and the daily limit run in the database (`submit_quiz` in
 Deploy to Vercel, add every variable from `.env.example` in the project settings, set `NEXT_PUBLIC_SITE_URL` to your domain, and point the Razorpay webhook at the deployed URL.
 
 Before launch, fill in the bracketed placeholders on `/terms`, `/privacy`, `/refunds` and `/contact`. Razorpay requires these pages during activation.
+
+## Search engines and AI answer engines
+
+- **Names:** the product is "DGX Learner" and the company is "DGXai" (Delta Global Xceleration, https://dgxai.in). Both live in `src/lib/seo.ts`. Course and blog text from the database is shown with the current spelling (`src/lib/brand.ts`), so older rows that say "DGXAI" or "DGXLearner" still read correctly; edit them in the admin when convenient.
+- **Structured data:** every public page prints one JSON-LD `@graph` (`pageGraph` in `src/lib/seo.ts`): DGX Learner as the organisation, with DGXai as `parentOrganization`, the website, the page, its breadcrumb and its main entity (Course, BlogPosting, FAQPage...). FAQ answers in the JSON-LD are the same strings the page shows.
+- **Sitemap dates:** fixed pages take `<lastmod>` from `src/lib/page-dates.json`. When you change what one of those pages says, set its date to the day you commit.
+- **AI crawlers:** `src/app/robots.ts` names and allows them; `/llms.txt` and `/llms-full.txt` are built from the same data as the pages.
+- **Checks:** `npm run test:seo` checks the page dates against git (and the brand rules on Node 23.6+). Point it at a running build to check every sitemap URL too: `BASE_URL=http://localhost:3000 npm run test:seo`.
 
 ## Video protection
 

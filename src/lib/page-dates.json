@@ -1,0 +1,12 @@
+{
+  "/": { "updated": "2026-12-18", "sources": ["src/app/(site)/page.tsx", "src/lib/faq-answers.ts", "src/lib/glossary.ts"] },
+  "/courses": { "updated": "2026-12-18", "sources": ["src/app/(site)/courses/page.tsx", "src/lib/course-extras.ts"] },
+  "/blog": { "updated": "2026-12-18", "sources": ["src/app/(site)/blog/page.tsx"] },
+  "/about": { "updated": "2026-12-18", "sources": ["src/app/(site)/about/page.tsx", "src/components/identity-block.tsx"] },
+  "/faq": { "updated": "2026-12-18", "sources": ["src/app/(site)/faq/page.tsx", "src/lib/faq-answers.ts", "src/lib/glossary.ts"] },
+  "/learn/glossary": { "updated": "2026-12-18", "sources": ["src/app/(site)/learn/glossary/page.tsx", "src/lib/glossary.ts"] },
+  "/contact": { "updated": "2026-12-18", "sources": ["src/app/(site)/contact/page.tsx", "src/components/identity-block.tsx", "src/lib/business.ts"] },
+  "/terms": { "updated": "2026-12-18", "sources": ["src/app/(site)/terms/page.tsx", "src/lib/business.ts"] },
+  "/privacy": { "updated": "2026-12-18", "sources": ["src/app/(site)/privacy/page.tsx", "src/lib/business.ts"] },
+  "/refunds": { "updated": "2026-12-18", "sources": ["src/app/(site)/refunds/page.tsx", "src/lib/business.ts"] }
+}
