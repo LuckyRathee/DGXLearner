@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { PUBLIC_CACHE_SECONDS, PUBLIC_COURSES_TAG } from "@/lib/public-cache";
 import { createPublicClient } from "@/lib/supabase/public";
+import { brandCourse, brandModule, brandLesson } from "@/lib/brand";
 import { buildCurriculum, type Curriculum } from "@/lib/curriculum";
 import type { Course, Lesson, Module } from "@/lib/types";
 
@@ -40,10 +41,10 @@ export async function getPublishedCourses(slug?: string): Promise<PublicCourse[]
   try {
     const { courses, modules, lessons } = await loadPublished(slug ?? null);
     return courses.map((course) => ({
-      course,
+      course: brandCourse(course),
       curriculum: buildCurriculum(
-        modules.filter((m) => m.course_id === course.id),
-        lessons.filter((l) => l.course_id === course.id),
+        modules.filter((m) => m.course_id === course.id).map(brandModule),
+        lessons.filter((l) => l.course_id === course.id).map(brandLesson),
       ),
     }));
   } catch (err) {

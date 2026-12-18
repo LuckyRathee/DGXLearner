@@ -54,7 +54,7 @@ function readPost(form: FormData, status: PostStatus) {
     data: {
       ...d,
       slug,
-      author_name: d.author_name || "DGXAI team",
+      author_name: d.author_name || "DGXai team",
       cover_url: d.cover_url || null,
       course_id: d.course_id || null,
       takeaways,

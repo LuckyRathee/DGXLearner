@@ -3,7 +3,7 @@ import { OG_SIZE, OgWordmark, ogColors } from "@/components/og";
 import { courseFacts, structureLabel } from "@/lib/course-facts";
 import { getPublishedCourse } from "@/lib/public-courses";
 
-export const alt = "Course on DGXLearner by DGXAI";
+export const alt = "Course on DGX Learner by DGXai";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 export const revalidate = 3600;
@@ -12,7 +12,7 @@ export const revalidate = 3600;
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await getPublishedCourse(slug);
-  const title = data?.course.title ?? "DGXLearner course";
+  const title = data?.course.title ?? "DGX Learner course";
   const facts = data ? courseFacts(data.course, data.curriculum) : null;
   const long = title.length > 48;
   return new ImageResponse(
@@ -29,7 +29,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           color: "#ffffff",
         }}
       >
-        <span style={{ fontSize: 24, letterSpacing: 3, textTransform: "uppercase", color: ogColors.faint }}>DGXAI · Course</span>
+        <span style={{ fontSize: 24, letterSpacing: 3, textTransform: "uppercase", color: ogColors.faint }}>DGX Learner · Course</span>
         <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
           <div style={{ display: "flex", fontSize: long ? 60 : 76, lineHeight: 1.1, letterSpacing: -1.5, maxWidth: 1000 }}>{title}</div>
           <div style={{ width: 72, height: 6, background: ogColors.accent }} />

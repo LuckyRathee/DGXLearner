@@ -3,17 +3,15 @@ import { LegalPage } from "@/components/legal-page";
 import { BUSINESS } from "@/lib/business";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Privacy policy",
-  description:
-    "How DGXLearner by DGXAI handles your data: what we collect (email, name, purchases, progress), why we use it, which providers we rely on, and how to delete it.",
-  path: "/privacy",
-});
+const description =
+  "How DGX Learner by DGXai handles your data: what we collect (email, name, purchases, progress), why, which providers we use, and how to delete it.";
+
+export const metadata: Metadata = pageMetadata({ title: "Privacy policy", description, path: "/privacy" });
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" from={BUSINESS.policiesFrom}>
-      <p>{BUSINESS.name} runs this website (DGXLearner, by DGXAI). This page explains what we collect and why.</p>
+    <LegalPage title="Privacy policy" from={BUSINESS.policiesFrom} seo={{ path: "/privacy", description }}>
+      <p>{BUSINESS.name} runs this website (DGX Learner, by DGXai). This page explains what we collect and why.</p>
       <h2>What we collect</h2>
       <ul>
         <li>Your email address, your name and your password (stored only in scrambled, hashed form by Supabase).</li>

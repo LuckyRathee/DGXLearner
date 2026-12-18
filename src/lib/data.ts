@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { brandCourse, brandLesson, brandModule } from "@/lib/brand";
 import { buildCurriculum, videoSeconds, type Curriculum } from "@/lib/curriculum";
 import type { Course, Enrollment, Lesson, LessonProgress, Module } from "@/lib/types";
 
@@ -22,7 +23,7 @@ export async function listCourses(opts: { status?: "published" } = {}): Promise<
   if (opts.status) q = q.eq("status", opts.status);
   const { data } = await q;
   return ((data ?? []) as Array<Course & { lessons: Pick<Lesson, "kind" | "duration_seconds">[] }>).map(({ lessons, ...c }) => ({
-    ...c,
+    ...brandCourse(c),
     lessonCount: lessons.length,
     totalSeconds: videoSeconds(lessons) ?? 0,
   }));
@@ -33,7 +34,7 @@ export async function getCourseBySlug(slug: string): Promise<{ course: Course; l
   const supabase = await createClient();
   const { data: course } = await supabase.from("courses").select("*").eq("slug", slug).maybeSingle<Course>();
   if (!course) return null;
-  return { course, ...(await getCurriculum(course.id)) };
+  return { course: brandCourse(course), ...(await getCurriculum(course.id)) };
 }
 
 export async function getCurriculum(courseId: string): Promise<{ lessons: Lesson[]; curriculum: Curriculum }> {
@@ -42,7 +43,7 @@ export async function getCurriculum(courseId: string): Promise<{ lessons: Lesson
     supabase.from("modules").select("*").eq("course_id", courseId),
     supabase.from("lessons").select("*").eq("course_id", courseId),
   ]);
-  const curriculum = buildCurriculum((modules ?? []) as Module[], (lessons ?? []) as Lesson[]);
+  const curriculum = buildCurriculum(((modules ?? []) as Module[]).map(brandModule), ((lessons ?? []) as Lesson[]).map(brandLesson));
   return { lessons: curriculum.ordered, curriculum };
 }
 

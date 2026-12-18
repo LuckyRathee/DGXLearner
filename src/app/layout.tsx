@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { JsonLd } from "@/components/json-ld";
-import { ORG_NAME, SITE_NAME, SITE_URL, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { PARENT_NAME, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -16,13 +15,13 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
-const defaultTitle = `${SITE_NAME}: Practical Tech Courses by DGXAI`;
-const defaultDescription =
-  "Practical tech courses from DGXAI for learners in India. Project-first video lessons, progress tracking and prices in Indian rupees.";
+const defaultTitle = `${SITE_NAME}: Practical Tech Courses by ${PARENT_NAME}`;
+const defaultDescription = `Practical tech courses from ${SITE_NAME}, part of ${PARENT_NAME}, for learners in India. Project-first video lessons, progress tracking and prices in rupees.`;
 
 // Icons come from the file conventions: src/app/icon.svg and src/app/apple-icon.tsx.
 // Pages set their own canonical and og:url (see pageMetadata in src/lib/seo.ts), so none is set here.
-// Share images come from src/app/opengraph-image.tsx (and per-course ones under /courses/[slug]).
+// Share images come from src/app/opengraph-image.tsx (and per-page ones under /courses/[slug] and /blog/[slug]).
+// JSON-LD is printed by each public page as one @graph (pageGraph in src/lib/seo.ts), not here.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
@@ -39,13 +38,13 @@ export const metadata: Metadata = {
     "AI agents course",
     "MCP",
     "online courses in rupees",
-    "DGXAI",
     SITE_NAME,
     "DGXLearner",
+    PARENT_NAME,
   ],
-  authors: [{ name: ORG_NAME, url: SITE_URL }],
-  creator: ORG_NAME,
-  publisher: ORG_NAME,
+  authors: [{ name: SITE_NAME, url: absoluteUrl("/") }],
+  creator: SITE_NAME,
+  publisher: PARENT_NAME,
   formatDetection: { telephone: false, date: false, address: false, email: false, url: false },
   openGraph: {
     type: "website",
@@ -67,9 +66,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en-IN" className={`${plexSans.variable} ${plexMono.variable}`}>
       <body className="min-h-dvh bg-paper text-ink">
-        <JsonLd data={{ "@context": "https://schema.org", "@graph": [organizationJsonLd(), websiteJsonLd()] }} />
         {children}
       </body>
     </html>

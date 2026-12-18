@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { OG_SIZE, OgWordmark, ogColors } from "@/components/og";
 import { getPublishedPosts } from "@/lib/posts";
 
-export const alt = "Article on the DGXLearner blog by DGXAI";
+export const alt = "Article on the DGX Learner blog by DGXai";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 export const revalidate = 3600;
@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = (await getPublishedPosts()).find((p) => p.slug === slug);
-  const title = post?.title ?? "DGXLearner blog";
+  const title = post?.title ?? "DGX Learner blog";
   return new ImageResponse(
     (
       <div

@@ -10,9 +10,9 @@ import { env } from "@/lib/env";
 import { courseFacts, completionRules, durationLabel, passMarkLabel, plural } from "@/lib/course-facts";
 import { extrasFor } from "@/lib/course-extras";
 import { getPublishedPosts } from "@/lib/posts";
-import { courseDescription, courseFaq, courseJsonLd } from "@/lib/course-seo";
+import { courseAtAGlance, courseDescription, courseFaq, courseJsonLd } from "@/lib/course-seo";
 import { termsForCourse } from "@/lib/glossary";
-import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
+import { SITE_NAME, absoluteUrl, breadcrumbJsonLd, faqJsonLd, pageGraph, pageMetadata, webPageJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import { KeyFacts } from "@/components/key-facts";
 import { FaqList } from "@/components/faq-list";
@@ -63,6 +63,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
     .filter((p) => p.course_id === course.id || p.body.includes(`/courses/${course.slug}`) || (p.topic && p.topic === course.subject))
     .slice(0, 4);
   const updated = updatedFmt.format(new Date(course.updated_at));
+  const path = `/courses/${course.slug}`;
+  const glance = courseAtAGlance(course, facts);
   const passMarks = passMarkLabel(facts);
   const duration = durationLabel(facts);
   const factRows: Array<[string, React.ReactNode]> = [
@@ -83,9 +85,22 @@ export default async function CoursePage({ params, searchParams }: Props) {
 
   return (
     <main className="site-container flex flex-col gap-10 pt-5 pb-16 sm:pt-8 sm:pb-24">
-      <JsonLd data={courseJsonLd(course, facts, { published })} />
-      <JsonLd data={breadcrumbJsonLd([{ name: "Courses", path: "/courses" }, { name: course.title, path: `/courses/${course.slug}` }])} />
-      <JsonLd data={faqJsonLd(faq)} />
+      <JsonLd
+        data={pageGraph(
+          webPageJsonLd({
+            path,
+            name: extrasFor(course.slug)?.seoTitle ?? course.title,
+            description: courseDescription(course, facts),
+            mainEntity: { "@id": `${absoluteUrl(path)}#course` },
+            about: { "@id": `${absoluteUrl(path)}#course` },
+            dateModified: course.updated_at,
+            ...(course.thumbnail_url ? { primaryImageOfPage: course.thumbnail_url } : {}),
+          }),
+          breadcrumbJsonLd(path, [{ name: "Home", path: "/" }, { name: "Courses", path: "/courses" }, { name: course.title, path }]),
+          courseJsonLd(course, facts, { published }),
+          faqJsonLd(path, faq, { about: { "@id": `${absoluteUrl(path)}#course` } }),
+        )}
+      />
       <Link href={owns ? "/home" : "/courses"} className="text-small text-muted hover:text-ink">
         ← {owns ? "Home" : "All courses"}
       </Link>
@@ -107,6 +122,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
           </span>
           <h1 className="text-display font-semibold tracking-[-0.01em] break-words">{course.title}</h1>
           {course.summary ? <p className="max-w-[68ch] text-[16px] leading-7 text-ink-2 sm:text-[17px]">{course.summary}</p> : null}
+          <p className="max-w-[68ch] text-ink-2">{glance}</p>
           <p className="label-mono text-muted">
             Last updated <time dateTime={course.updated_at}>{updated}</time>
           </p>
@@ -195,7 +211,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
           {terms.length ? (
             <section aria-labelledby="terms" className="flex flex-col gap-3">
               <h2 id="terms" className="text-title font-semibold">Key terms in this course</h2>
-              <p className="max-w-[68ch] text-ink-2">Short definitions of the ideas this course covers, in the DGXLearner glossary.</p>
+              <p className="max-w-[68ch] text-ink-2">Short definitions of the ideas this course covers, in the {SITE_NAME} glossary.</p>
               <ul className="flex max-w-[860px] flex-wrap gap-2">
                 {terms.map((term) => (
                   <li key={term.id}>
@@ -229,7 +245,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
             <h2 id="course-faq" className="text-title font-semibold">Questions about this course</h2>
             <FaqList items={faq} />
             <p className="text-small text-muted">
-              More answers on the <Link href="/faq" className="underline underline-offset-2 hover:text-ink">DGXLearner FAQ</Link>.
+              More answers on the <Link href="/faq" className="underline underline-offset-2 hover:text-ink">{SITE_NAME} FAQ</Link>.
             </p>
           </section>
         </div>
@@ -240,7 +256,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
             <div className="max-lg:hidden">
               {course.thumbnail_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={course.thumbnail_url} alt="" className="aspect-video w-full rounded-[6px] object-cover" />
+                <img src={course.thumbnail_url} alt="" width={640} height={360} decoding="async" className="aspect-video h-auto w-full rounded-[6px] object-cover" />
               ) : (
                 <Cover title={course.title} />
               )}

@@ -7,14 +7,13 @@ import { courseFacts } from "@/lib/course-facts";
 import { sharedFaq } from "@/lib/faq-answers";
 import { glossary } from "@/lib/glossary";
 import { getPublishedCourse } from "@/lib/public-courses";
-import { faqJsonLd, pageMetadata } from "@/lib/seo";
+import { ORG_ID, PARENT_NAME, PARENT_ORG, PARENT_TAGLINE, WEBSITE_ID, absoluteUrl, breadcrumbJsonLd, faqJsonLd, pageGraph, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Frequently asked questions",
-  description:
-    "Answers about DGXLearner by DGXAI: creating an account, buying a course with Razorpay, coupons, refunds, lifetime access, progress, quizzes and graded tests.",
-  path: "/faq",
-});
+const title = "Frequently asked questions";
+const description =
+  "Answers about DGX Learner by DGXai: creating an account, paying with Razorpay, coupons, refunds, lifetime access, progress, quizzes and graded tests.";
+
+export const metadata: Metadata = pageMetadata({ title, description, path: "/faq" });
 
 /*
  * Every answer here must match how the app works. Sources:
@@ -44,25 +43,26 @@ export default async function FaqPage() {
   const groups: Array<{ id: string; title: string; items: FaqItem[] }> = [
     {
       id: "about",
-      title: "About DGXLearner",
+      title: "About DGX Learner",
       items: [
         {
           id: "what-is-dgxlearner",
           ...sharedFaq.what,
           more: (
             <p>
-              See <Link href="/courses" className={link}>all DGXLearner courses</Link> or read{" "}
-              <Link href="/about" className={link}>about DGXAI</Link>.
+              See <Link href="/courses" className={link}>all DGX Learner courses</Link> or read{" "}
+              <Link href="/about" className={link}>about DGXai</Link>.
             </p>
           ),
         },
         {
           id: "who-runs-it",
-          q: "Who runs DGXLearner?",
-          a: "DGXLearner is run by DGXAI, the team that publishes its courses. Some courses build on free videos by other creators, embedded from YouTube with credit, and DGXAI adds the order, projects and checks around them. You can reach the team through the contact page.",
+          q: "Who runs DGX Learner?",
+          a: `DGX Learner is run by ${PARENT_NAME} (${PARENT_ORG.legalName}), the team that publishes its courses and also builds ${PARENT_TAGLINE}. Some courses build on free videos by other creators, embedded from YouTube with credit, and ${PARENT_NAME} adds the order, projects and checks around them. You can reach the team through the contact page.`,
           more: (
             <p>
-              <Link href="/contact" className={link}>Contact DGXAI</Link>
+              <Link href="/contact" className={link}>Contact DGX Learner</Link> ·{" "}
+              <a href={PARENT_ORG.url} className={link}>{PARENT_NAME} main site</a>
             </p>
           ),
         },
@@ -74,7 +74,7 @@ export default async function FaqPage() {
       items: [
         {
           id: "create-account",
-          q: "How do I create a DGXLearner account?",
+          q: "How do I create a DGX Learner account?",
           a: "Choose Sign in, then Create an account. Sign-up has three short steps: tell us your name and a little about yourself (for example whether you study or work), choose your email address and a password, then type in the 6-digit code we email you. Creating an account is free; you only pay when you buy a course.",
           more: (
             <ol>
@@ -87,13 +87,13 @@ export default async function FaqPage() {
         },
         {
           id: "sign-in",
-          q: "How do I sign in to DGXLearner?",
+          q: "How do I sign in to DGX Learner?",
           a: "Sign in with the email address and password you used when you created your account. Your courses and progress are saved to that account, so you can sign in on any device and carry on where you left off. If you have forgotten your password, you can reset it with a code.",
         },
         {
           id: "reset-password",
-          q: "How do I reset my DGXLearner password?",
-          a: "On the sign-in page, choose Forgot password and enter the email address of your account. If an account exists for that email, DGXLearner sends a 6-digit code to it. Type in the code, then choose a new password. Your courses and progress stay as they were.",
+          q: "How do I reset my DGX Learner password?",
+          a: "On the sign-in page, choose Forgot password and enter the email address of your account. If an account exists for that email, DGX Learner sends a 6-digit code to it. Type in the code, then choose a new password. Your courses and progress stay as they were.",
           more: (
             <ol>
               <li>Choose <strong>Forgot password?</strong> on the sign-in page.</li>
@@ -110,7 +110,7 @@ export default async function FaqPage() {
       items: [
         {
           id: "how-to-buy",
-          q: "How do I buy a course on DGXLearner?",
+          q: "How do I buy a course on DGX Learner?",
           a: paymentsOpen
             ? "Open the course page and choose Buy course. Sign in if asked, add a coupon code if you have one, and pay through the Razorpay checkout window. As soon as the payment is confirmed, the course is added to your account and you can start watching straight away."
             : "Open the course page and choose Buy course, then sign in if asked. Online payment through Razorpay isn't open yet, so paid checkout is closed for now; until it opens, use the contact page to ask about access. A coupon that covers the full price already works and enrols you straight away.",
@@ -125,10 +125,10 @@ export default async function FaqPage() {
         },
         {
           id: "payment-methods",
-          q: "How do I pay for a DGXLearner course?",
+          q: "How do I pay for a DGX Learner course?",
           a: paymentsOpen
-            ? "Payments are processed by Razorpay, a payment gateway for India, in Indian rupees. The Razorpay checkout window shows the payment methods available to you. DGXLearner never sees or stores your payment details; Razorpay handles them."
-            : "Payments for DGXLearner courses go through Razorpay, a payment gateway for India, in Indian rupees. Online payment isn't open yet, so paid checkout is closed for now. When it opens, the Razorpay checkout window will show the payment methods available to you.",
+            ? "Payments are processed by Razorpay, a payment gateway for India, in Indian rupees. The Razorpay checkout window shows the payment methods available to you. DGX Learner never sees or stores your payment details; Razorpay handles them."
+            : "Payments for DGX Learner courses go through Razorpay, a payment gateway for India, in Indian rupees. Online payment isn't open yet, so paid checkout is closed for now. When it opens, the Razorpay checkout window will show the payment methods available to you.",
         },
         {
           id: "one-time-payment",
@@ -136,7 +136,7 @@ export default async function FaqPage() {
         },
         {
           id: "coupons",
-          q: "How do coupon codes work on DGXLearner?",
+          q: "How do coupon codes work on DGX Learner?",
           a: "Enter the code on the checkout page and choose Apply to see the new total before you pay. A coupon takes a percentage or a fixed amount off, and some cover the full price, in which case you are enrolled straight away without paying. A coupon can have dates, a usage limit or only apply to certain courses.",
         },
       ],
@@ -156,7 +156,7 @@ export default async function FaqPage() {
         },
         {
           id: "refunds",
-          q: "Can I get a refund for a DGXLearner course?",
+          q: "Can I get a refund for a DGX Learner course?",
           a: "Yes. You can ask for a full refund within 7 days of buying, if you have watched less than 20% of the course. Approved refunds are paid back to your original payment method through Razorpay, and your access to that course ends when the refund is issued.",
           more: (
             <p>
@@ -172,8 +172,8 @@ export default async function FaqPage() {
       items: [
         {
           id: "progress",
-          q: "How is my progress tracked on DGXLearner?",
-          a: "DGXLearner saves your progress to your account as you go. A video is marked as watched once you have played at least 95% of it; skipped parts don't count. Practice quizzes and graded tests are marked complete when you reach their pass mark. A course is complete when every item in it is done.",
+          q: "How is my progress tracked on DGX Learner?",
+          a: "DGX Learner saves your progress to your account as you go. A video is marked as watched once you have played at least 95% of it; skipped parts don't count. Practice quizzes and graded tests are marked complete when you reach their pass mark. A course is complete when every item in it is done.",
         },
         {
           id: "quiz-vs-test",
@@ -234,8 +234,8 @@ export default async function FaqPage() {
         },
         {
           id: "contact",
-          q: "How do I contact DGXAI?",
-          a: "Use the DGXLearner contact page for questions about a course, a payment, a coupon or your account. It lists the support email and business details for DGXAI, the team that runs DGXLearner.",
+          q: "How do I contact DGX Learner?",
+          a: `Use the DGX Learner contact page for questions about a course, a payment, a coupon or your account. It lists the support email and business details for DGX Learner, which is run by ${PARENT_NAME}.`,
           more: (
             <p>
               <Link href="/contact" className={link}>Go to the contact page</Link>
@@ -313,11 +313,25 @@ export default async function FaqPage() {
 
   return (
     <main className="site-container flex flex-col gap-10 pt-8 pb-16 sm:pt-12 sm:pb-24">
-      <JsonLd data={faqJsonLd(all)} />
+      <JsonLd
+        data={pageGraph(
+          faqJsonLd("/faq", all, {
+            "@type": "FAQPage",
+            "@id": `${absoluteUrl("/faq")}#webpage`,
+            name: title,
+            description,
+            isPartOf: { "@id": WEBSITE_ID },
+            publisher: { "@id": ORG_ID },
+            about: { "@id": ORG_ID },
+            breadcrumb: { "@id": `${absoluteUrl("/faq")}#breadcrumb` },
+          }),
+          breadcrumbJsonLd("/faq", [{ name: "Home", path: "/" }, { name: "FAQ", path: "/faq" }]),
+        )}
+      />
       <div className="flex max-w-[72ch] flex-col gap-3">
-        <h1 className="text-display font-semibold tracking-[-0.01em]">Frequently asked questions</h1>
+        <h1 className="text-display font-semibold tracking-[-0.01em]">Frequently asked questions about DGX Learner</h1>
         <p className="text-[16px] leading-7 text-ink-2 sm:text-[17px]">
-          Short answers about DGXLearner, the course platform from DGXAI: your account, buying a course, access and
+          Short answers about DGX Learner, the course platform from DGXai: your account, buying a course, access and
           refunds, and how progress, quizzes and graded tests work.
         </p>
       </div>
