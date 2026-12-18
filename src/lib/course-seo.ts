@@ -3,15 +3,21 @@ import { formatTotalDuration } from "@/lib/youtube";
 import { ORG_ID, PARENT_NAME, PARENT_ORG, SITE_NAME, absoluteUrl, fitDescription, type JsonLdNode } from "@/lib/seo";
 import type { Course } from "@/lib/types";
 
-/** Meta description for a course page: its summary plus short facts, 160 characters at most. */
+/**
+ * Meta description for a course page: its summary plus short facts, 160 characters at most. The cap stays at 160
+ * (not the usual 155) so a long summary still keeps the price.
+ */
 export function courseDescription(course: Course, f: CourseFacts): string {
   const base = course.summary || course.description.split(/\n\s*\n/)[0] || course.title;
-  return fitDescription([
-    base,
-    `${structureLabel(f).replace(/ · /g, ", ")}.`,
-    course.price > 0 ? `${f.price}, lifetime access.` : "Free, lifetime access.",
-    `From ${SITE_NAME}.`,
-  ]);
+  return fitDescription(
+    [
+      base,
+      `${structureLabel(f).replace(/ · /g, ", ")}.`,
+      course.price > 0 ? `${f.price}, lifetime access.` : "Free, lifetime access.",
+      `From ${SITE_NAME}.`,
+    ],
+    160,
+  );
 }
 
 /** "5 modules, 16 videos, 4 practice quizzes and 5 graded tests" */
